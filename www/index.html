@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
+  <meta charset="utf-8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0f2a2e">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mess Management">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #f3f5f8; --surface: #ffffff; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+      --brand: #0f766e; --brand-dark: #115e59; --brand-soft: #ccfbf1;
+      --danger: #dc2626; --danger-soft: #fee2e2; --warn: #b45309; --warn-soft: #fef3c7;
+      --ok: #15803d; --ok-soft: #dcfce7; --nav: #0f2a2e; --nav-ink: #cbd5d1;
+      --radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 12px rgba(16,24,40,.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+    svg.ic { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* ---------- Login ---------- */
+    #loginView { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #0f2a2e 0%, #0f766e 100%); }
+    .login-card { width: 100%; max-width: 400px; background: var(--surface); border-radius: 16px; padding: 30px 26px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .brand-mark { width: 46px; height: 46px; border-radius: 12px; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .login-card h1 { text-align: center; font-size: 20px; margin: 0 0 4px; }
+    .login-card p.sub { text-align: center; color: var(--muted); margin: 0 0 18px; }
+
+    /* ---------- Shell ---------- */
+    #appView { display: flex; min-height: 100vh; }
+    .sidebar { width: 248px; color: #e8ecff; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; flex: none; overflow: hidden;
+      background: linear-gradient(185deg, #1a1052 0%, #14407a 42%, #0b7a75 100%); }
+    .sidebar::before { content: ""; position: absolute; inset: -40% -60% auto auto; width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(244,114,182,.38), transparent 65%); pointer-events: none; animation: glowMove 12s ease-in-out infinite alternate; }
+    .sidebar::after { content: ""; position: absolute; inset: auto auto -30% -40%; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(52,211,153,.30), transparent 65%); pointer-events: none; animation: glowMove 15s ease-in-out infinite alternate-reverse; }
+    @keyframes glowMove { from { transform: translate(0,0) scale(1); } to { transform: translate(-40px,50px) scale(1.25); } }
+    .sidebar > * { position: relative; z-index: 1; }
+    .side-brand { display: flex; align-items: center; gap: 10px; padding: 18px 16px; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .2px;
+      border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, #f472b6, #fbbf24, #34d399, #60a5fa) 1; }
+    .side-brand .brand-mark { margin: 0; width: 34px; height: 34px; border-radius: 9px; }
+    .side-brand .brand-mark svg { width: 18px; height: 18px; }
+    .side-brand small { display: block; font-weight: 500; color: #c7d2fe; font-size: 11px; }
+    nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+    nav::-webkit-scrollbar { width: 0; }
+    .nav-btn { --c1: #60a5fa; --c2: #818cf8; width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin-bottom: 5px; background: transparent; color: #e0e7ff;
+      border: 1px solid transparent; border-radius: 14px; font-size: 14px; cursor: pointer; text-align: left; transition: transform .18s ease, background .18s ease, border-color .18s ease; }
+    .nav-btn .chip { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; color: #fff;
+      background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--c2) 70%, transparent); transition: transform .2s ease; }
+    .nav-btn .chip svg.ic { width: 17px; height: 17px; stroke-width: 2.2; }
+    .nav-btn:hover { background: rgba(255,255,255,.10); color: #fff; transform: translateX(4px); }
+    .nav-btn:hover .chip { transform: rotate(-8deg) scale(1.08); }
+    .nav-btn.active { color: #fff; font-weight: 700; border-color: rgba(255,255,255,.28);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 45%, transparent), rgba(255,255,255,.07)); box-shadow: 0 6px 18px -8px var(--c2); }
+    .nav-btn.active .chip { transform: scale(1.1); box-shadow: 0 0 0 3px rgba(255,255,255,.25), 0 6px 16px -2px var(--c2); }
+    .side-user { padding: 12px 14px; border-top: 1px solid rgba(255,255,255,.14); background: rgba(10,10,50,.25); display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+    .side-user .who { flex: 1; min-width: 0; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .side-user .who small { display: block; color: #c7d2fe; font-weight: 400; font-size: 11px; }
+    .icon-btn { background: transparent; border: 0; color: var(--nav-ink); cursor: pointer; padding: 6px; border-radius: 6px; }
+    .icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+    main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .page-head h2 { margin: 0; font-size: 22px; }
+    .page-head p { margin: 2px 0 0; color: var(--muted); }
+    .site-foot { max-width: 1000px; margin: 40px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line, #e3e8ef); text-align: center; font-size: 12.5px; color: #64748b; line-height: 1.7; }
+    .site-foot a { color: inherit; text-decoration: none; border-bottom: 1px dotted currentColor; }
+    .site-foot b { color: #334155; font-weight: 600; }
+    #sharedBar { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; font-size: 13px; background: var(--brand-soft); color: var(--brand-dark); }
+    #syncBar { margin-bottom: 14px; display: grid; gap: 8px; }
+    #syncBar .sb { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+    #partnerBody .sb { margin-bottom: 10px; }
+    #syncBar .warn, #partnerBody .warn { background: var(--warn-soft); color: var(--warn); }
+    #syncBar .info, #partnerBody .info { background: var(--brand-soft); color: var(--brand-dark); }
+    #syncBar .bad { background: var(--danger-soft); color: var(--danger); }
+    .page { display: none; max-width: 1000px; }
+    .page.active { display: block; }
+
+    /* ---------- Components ---------- */
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 18px; }
+    .card h3 { margin: 0 0 12px; font-size: 15px; }
+    .grid { display: grid; gap: 14px; }
+    .grid.kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 18px; }
+    .grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+    .kpi .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi.warn { border-left-color: #f59e0b; } .kpi.neg { border-left-color: var(--danger); } .kpi.blue { border-left-color: #2563eb; }
+
+    label { display: block; font-weight: 600; font-size: 13px; margin: 12px 0 5px; }
+    label:first-child { margin-top: 0; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; color: var(--ink); font-family: inherit; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+    textarea { resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--brand); color: #fff; }
+    .btn:hover { background: var(--brand-dark); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn.block { width: 100%; margin-top: 16px; }
+    .btn.ghost { background: #fff; color: var(--brand-dark); border-color: #99d5cf; }
+    .btn.ghost:hover { background: var(--brand-soft); }
+    .btn.danger { background: var(--danger); } .btn.danger:hover { background: #b91c1c; }
+    .btn.wa { background: #16a34a; } .btn.wa:hover { background: #15803d; }
+    .btn.blue { background: #2563eb; } .btn.blue:hover { background: #1d4ed8; }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-row .btn { flex: 1; min-width: 170px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th { background: #f9fafb; color: #374151; text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid #f1f2f4; vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafbfc; }
+    .num { text-align: right; white-space: nowrap; }
+    td.act { text-align: right; white-space: nowrap; }
+    .lock { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); } .badge.bad { background: var(--danger-soft); color: var(--danger); }
+    .badge.admin { background: var(--brand-soft); color: var(--brand-dark); }
+    .empty { padding: 26px; text-align: center; color: var(--muted); }
+    .notice { padding: 11px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
+    .notice.warn { background: var(--warn-soft); color: var(--warn); } .notice.info { background: #dbeafe; color: #1e40af; } .notice.bad { background: var(--danger-soft); color: var(--danger); }
+    .summary { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 14px 16px; line-height: 1.9; margin-bottom: 14px; }
+    .summary .big { color: var(--brand-dark); font-size: 18px; font-weight: 700; }
+    .pos { color: var(--ok); font-weight: 700; } .neg { color: var(--danger); font-weight: 700; }
+    .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+
+    /* ---------- Toast & Modal ---------- */
+    #toasts { position: fixed; top: 16px; right: 16px; z-index: 999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 32px); }
+    .toast { background: #111827; color: #fff; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.25); font-size: 14px; max-width: 380px; border-left: 4px solid #22c55e; }
+    .toast.err { border-left-color: #ef4444; }
+    #modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 14px; width: 100%; max-width: 400px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+    .modal-box h4 { margin: 0 0 6px; font-size: 17px; }
+    .modal-box p { margin: 0 0 12px; color: var(--muted); }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+
+    /* ---------- Admin data switch / read-only ---------- */
+    .side-view { padding: 10px 12px; border-top: 1px solid rgba(255,255,255,.08); }
+    .side-view label { color: #94a3a0; font-size: 11px; font-weight: 600; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; }
+    .side-view select { padding: 8px 10px; font-size: 13px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+    .ro-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 11px 14px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; max-width: 1000px; }
+    body.ro #appView .btn.block, body.ro #appView .btn-write, body.ro #appView .quick { display: none !important; }
+
+    /* ---------- Bill image modal ---------- */
+    #imgModal { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 1001; display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; }
+    .img-box { background: #fff; border-radius: 14px; width: 100%; max-width: 520px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.4); margin: auto; }
+    .img-box h4 { margin: 0 0 2px; font-size: 17px; }
+    .img-preview { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; margin: 12px 0; background: #f9fafb; }
+    .img-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .img-actions .btn { width: 100%; }
+    @media (max-width: 560px) { .img-actions { grid-template-columns: 1fr; } }
+
+    /* ---------- Mobile ---------- */
+    @media (max-width: 860px) {
+      #appView { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: sticky; top: 0; z-index: 50; flex-direction: row; align-items: center; flex-wrap: wrap; }
+      .side-brand { border-bottom: 0; padding: 10px 12px; flex: 1; }
+      .side-user { border-top: 0; padding: 8px 12px; }
+      .side-user .who { display: none; }
+      nav { order: 3; width: 100%; display: flex; overflow-x: auto; padding: 4px 8px 8px; flex: none; }
+      .nav-btn { width: auto; white-space: nowrap; margin: 0 6px 0 0; padding: 6px 12px 6px 7px; border-radius: 999px; background: rgba(255,255,255,.08); }
+      .nav-btn .chip { width: 26px; height: 26px; border-radius: 50%; }
+      .nav-btn:hover { transform: none; }
+      .sidebar::before, .sidebar::after { display: none; }
+      main { padding: 16px 14px 50px; }
+      .side-view { order: 2; width: 100%; border-top: 0; padding: 0 12px 8px; }
+    }
+  
+    /* ---------- Logo, charts, dashboard ---------- */
+    .brand-mark.has-logo { background: #fff; padding: 4px; }
+    .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .login-card .brand-mark.has-logo { width: 120px; height: 150px; border-radius: 12px; margin-bottom: 10px; padding: 0; }
+    .side-brand .brand-mark.has-logo { width: 44px; height: 52px; border-radius: 8px; padding: 2px; }
+    .hero { background: linear-gradient(135deg, #0f2a2e 0%, #0f766e 100%); color: #fff; border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: space-between; box-shadow: var(--shadow); }
+    .hero .sub { opacity: .8; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    .hero .big { font-size: 40px; font-weight: 800; line-height: 1.1; margin-top: 2px; }
+    .hero .mini { display: flex; gap: 26px; flex-wrap: wrap; }
+    .hero .mini b { display: block; font-size: 19px; margin-top: 2px; }
+    .charts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-bottom: 18px; }
+    .charts .card { margin: 0; }
+    .charts svg, .card svg.chart { width: 100%; height: auto; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .hb { display: grid; grid-template-columns: 110px 1fr 120px; gap: 10px; align-items: center; margin: 9px 0; font-size: 13px; }
+    .hb-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .hb-t { background: #eef0f3; border-radius: 99px; height: 12px; overflow: hidden; }
+    .hb-f { height: 100%; border-radius: 99px; }
+    .hb-v { text-align: right; font-weight: 600; font-size: 12px; }
+    @media (max-width: 560px) { .hb { grid-template-columns: 80px 1fr 90px; } .hero .big { font-size: 32px; } }
+    .progress { height: 14px; background: #e5e7eb; border-radius: 99px; overflow: hidden; display: flex; margin: 6px 0 4px; }
+    .progress span { display: block; height: 100%; }
+    .ctr { text-align: center; }
+    .big-kpi .val { font-size: 28px; }
+    .draft-text { width: 100%; min-height: 300px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div id="toasts"></div>
+
+<div id="modal" class="hidden">
+  <div class="modal-box">
+    <h4 id="mTitle"></h4>
+    <p id="mText"></p>
+    <input id="mInput" class="hidden">
+    <div class="modal-actions">
+      <button class="btn ghost" id="mCancel">Cancel</button>
+      <button class="btn" id="mOk">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="imgModal" class="hidden">
+  <div class="img-box">
+    <h4 id="imgTitle">Bill</h4>
+    <div class="muted" id="imgPhone"></div>
+    <img id="billImg" class="img-preview" alt="Bill image">
+    <div class="img-actions">
+      <button class="btn wa hidden" id="imgPdfBtn" onclick="run(this, downloadPdf)">PDF Download Karein</button>
+      <button class="btn blue hidden" id="imgPdfShare" onclick="run(this, sharePdf)">PDF Share Karein (WhatsApp)</button>
+      <button class="btn ghost hidden" id="imgPdfOpen" onclick="openPdf()">PDF Kholein / Print</button>
+      <label class="hidden" id="imgHandWrap" style="display:flex; gap:8px; align-items:center; margin:4px 0"><input type="checkbox" id="imgHand" style="width:auto" onchange="run(null, toggleHand)"> Haath ki likhai jaisa font</label>
+      <button class="btn wa" id="imgShareBtn" onclick="run(this, shareBillImage)">WhatsApp / Share (Image)</button>
+      <button class="btn blue" id="imgChatBtn" onclick="openWaChat()">Is Number par Chat Kholein</button>
+      <button class="btn ghost" onclick="downloadBillImage()">Image Save Karein</button>
+      <button class="btn ghost" id="imgCopyBtn" onclick="run(this, copyBillImage)">Image Copy Karein</button>
+    </div>
+    <p class="muted" id="imgHint" style="margin:12px 0 0">Mobile par: "WhatsApp / Share" dabayen, WhatsApp chunein aur member ka chat chunein. Computer par: "Image Save Karein" dabayen, phir "Is Number par Chat Kholein" dabake image attach ya paste karein. Image par long-press karke bhi save ya share kar sakte hain.</p>
+    <div class="modal-actions"><button class="btn ghost" onclick="closeBillImage()">Band Karein</button></div>
+  </div>
+</div>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginView" class="hidden">
+  <div class="login-card">
+    <div class="brand-mark" id="loginIcon"></div>
+    <h1>Mess Management</h1>
+
+    <div id="loginForm">
+      <p class="sub">Apne naam aur PIN se login karein</p>
+      <label>Naam</label>
+      <input id="loginName" autocomplete="username" placeholder="Aap ka naam">
+      <label>PIN</label>
+      <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4 se 8 digits">
+      <button class="btn block" onclick="run(this, doLogin)">Login</button>
+      <p class="ctr" style="margin:14px 0 0"><a href="#" onclick="showSignup(true); return false">Naya account chahiye? Signup karein</a></p>
+    </div>
+
+    <div id="signupForm" class="hidden">
+      <p class="sub">Naya account: request Admin ko jayegi, approve hone par login hoga</p>
+      <label>Aap ka naam</label>
+      <input id="suName" autocomplete="off" placeholder="e.g. Muhammad Ali">
+      <label>PIN (4 se 8 digits)</label>
+      <input id="suPin" type="password" inputmode="numeric" autocomplete="new-password">
+      <label>PIN dobara likhein</label>
+      <input id="suPin2" type="password" inputmode="numeric" autocomplete="new-password">
+      <button class="btn block" onclick="run(this, doSignup)">Request Bhejein</button>
+      <p class="ctr" style="margin:14px 0 0"><a href="#" onclick="showSignup(false); return false">Wapas Login par</a></p>
+    </div>
+
+    <div id="firstAdminForm" class="hidden">
+      <p class="sub">Pehli dafa setup: Admin account banayein</p>
+      <label>Admin ka naam</label>
+      <input id="adminName" placeholder="e.g. Ahmed (Secretary)">
+      <label>PIN (4 se 8 digits)</label>
+      <input id="adminPin" type="password" inputmode="numeric">
+      <label>PIN dobara likhein</label>
+      <input id="adminPin2" type="password" inputmode="numeric">
+      <button class="btn block" onclick="run(this, doCreateAdmin)">Admin Account Banayein</button>
+    </div>
+    <div class="site-foot" style="margin-top:22px;max-width:none">
+      <div>Page prepared by <b>soomar-kdt</b></div>
+      <div>Any query? <b>Contact us:</b> <a href="mailto:soomar@ymail.com?subject=Mess%20Management%20Query">soomar@ymail.com</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="appView" class="hidden">
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="brand-mark" id="sideIcon"></div>
+      <div>Mess Management<small>Portal</small></div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-view admin-only hidden">
+      <label>Data dekhein</label>
+      <select id="viewSelect" onchange="run(null, () => switchView(this.value))"></select>
+    </div>
+    <div class="side-user">
+      <div class="avatar" id="avatar">?</div>
+      <div class="who"><span id="whoName"></span><small id="whoRole"></small></div>
+      <button class="icon-btn" title="Logout" onclick="doLogout()" id="logoutBtn"></button>
+    </div>
+  </aside>
+
+  <main>
+    <div id="syncBar" class="hidden"></div>
+    <div id="sharedBar" class="hidden"></div>
+    <div id="roBanner" class="ro-banner hidden"></div>
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <div class="page-head">
+        <div><h2>Dashboard</h2><p>Mahine ka khulasa ek nazar mein</p></div>
+        <div><input type="month" id="dashMonth" onchange="loadDashboard()"></div>
+      </div>
+      <div id="dashBody"></div>
+    </section>
+
+    <!-- EXPENSE -->
+    <section id="page-expense" class="page">
+      <div class="page-head"><div><h2>Daily Kharcha</h2><p>Sabzi, gosht, doodh, grocery wagera ka kharcha</p></div></div>
+      <div class="card">
+        <div class="row">
+          <div><label>Date</label><input type="date" id="expDate"></div>
+          <div><label>Amount (Rs.)</label><input type="number" id="expAmount" placeholder="e.g. 2500" inputmode="decimal"></div>
+        </div>
+        <label>Category</label>
+        <select id="expCat">
+          <option value="Daily Sabzi">Daily Sabzi (Tamatar, Pyaz, Dhania, Podina, Lemon, Hari Mirch)</option>
+          <option value="Meat & Fish">Mutton / Beef / Chicken / Fish</option>
+          <option value="Milk & Eggs">Daily Milk &amp; Eggs</option>
+          <option value="Grocery">Monthly / General Grocery (Atta, Oil, Masalay)</option>
+          <option value="Other">Other Mess Expense</option>
+        </select>
+        <label>Item Details</label>
+        <input type="text" id="expItem" placeholder="e.g. 2kg Chicken, 5L Milk, Tamatar Pyaz">
+        <button class="btn block" onclick="run(this, saveExpense)">Save Kharcha</button>
+      </div>
+      <div class="card"><h3>Aap ki aakhri entries</h3><div id="miniExpense"></div></div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section id="page-attendance" class="page">
+      <div class="page-head"><div><h2>Attendance</h2><p>Members ki hazri, company paid din aur temporary guests</p></div></div>
+      <div class="card">
+        <label>Attendance Date</label>
+        <input type="date" id="attDate" onchange="loadAttendance()">
+        <div id="attNotice" style="margin-top:12px"></div>
+        <div class="quick">
+          <button type="button" class="btn ghost sm" onclick="setAllPresent('1')">Sabko Present</button>
+          <button type="button" class="btn ghost sm" onclick="setAllPresent('0')">Sabko Absent</button>
+          <button type="button" class="btn ghost sm" onclick="resetAllCompanyPaid()">Sab Company Paid = No</button>
+        </div>
+        <div id="bulkAttendanceContainer"></div>
+        <button class="btn block" id="attSaveBtn" onclick="run(this, saveBulkAttendance)">Save All Attendance</button>
+      </div>
+    </section>
+
+    <!-- GUEST / LUNCH -->
+    <section id="page-guest" class="page">
+      <div class="page-head"><div><h2>Guest / Lunch</h2><p>Company guest (3 time) aur sirf lunch wale members</p></div></div>
+      <div class="card">
+        <div class="row">
+          <div><label>Date</label><input type="date" id="glDate"></div>
+          <div><label>Tadad (Guests / Din)</label><input type="number" id="glCount" value="1" min="1"></div>
+        </div>
+        <label>Aakhri Date (optional)</label>
+        <input type="date" id="glTo">
+        <div class="muted" style="margin-top:4px">Agar guest kai din lagatar raha to aakhri date bhi chunein, har din ki entry khud ban jayegi.</div>
+        <label>Category</label>
+        <select id="glCat">
+          <option value="Company_Guest">Company Guest (3 Time - Fixed Claim Rate)</option>
+          <option value="Lunch_Member">Sirf Lunch Member (Fixed Rate)</option>
+        </select>
+        <label>Guest ka Naam (Designation)</label>
+        <input type="text" id="glRef" placeholder="e.g. Allah Bux (Radio Operator)">
+        <div class="muted" style="margin-top:4px">Company Guest ka naam aur bracket mein designation likhein, claim voucher mein isi tarah chhapega.</div>
+        <button class="btn block" onclick="run(this, saveGuestLunch)">Save Entry</button>
+      </div>
+      <div class="card">
+        <h3>Rates (har user ke apne)</h3>
+        <p class="muted" style="margin:0 0 10px">Naya rate sirf aage ki entries par lagega, purani entries ka rate nahi badlega.</p>
+        <div class="row">
+          <div><label>Sirf Lunch Member (Rs. per lunch)</label><input type="number" id="setLunchRate"></div>
+          <div><label>Company Guest (Rs. per guest, 3 time)</label><input type="number" id="setGuestRate"></div>
+        </div>
+        <button class="btn block" onclick="run(this, saveRates)">Rates Save Karein</button>
+      </div>
+      <div class="card"><h3>Aap ki aakhri entries</h3><div id="miniGuest"></div></div>
+    </section>
+
+    <!-- ITEMS (SABZI / FRUIT) -->
+    <section id="page-items" class="page">
+      <div class="page-head"><div><h2>Sabzi / Fruit</h2><p>Kharid, istemal (consumption) aur mahine ka hisab</p></div></div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Nayi Kharid</h3>
+          <label>Date</label><input type="date" id="itDate">
+          <label>Item ka naam</label>
+          <input type="text" id="itName" list="itemList" placeholder="e.g. Tamatar, Pyaz, Seb, Kela" autocomplete="off" oninput="onItemPick()">
+          <datalist id="itemList"></datalist>
+          <div class="row">
+            <div><label>Category</label>
+              <select id="itCat"><option value="Sabzi">Sabzi</option><option value="Fruit">Fruit</option><option value="Other">Other</option></select></div>
+            <div><label>Miqdar</label><input type="number" id="itQty" step="any" inputmode="decimal" placeholder="e.g. 5" oninput="updateRatePreview()"></div>
+          </div>
+          <div class="row">
+            <div><label>Unit</label>
+              <select id="itUnit"><option value="kg">kg</option><option value="g">gram</option><option value="piece">piece</option><option value="dozen">dozen</option><option value="litre">litre</option></select></div>
+            <div><label>Total Qeemat (Rs.)</label><input type="number" id="itAmount" inputmode="decimal" placeholder="e.g. 600" oninput="updateRatePreview()"></div>
+          </div>
+          <div class="muted" id="itRate" style="margin-top:8px"></div>
+          <button class="btn block" onclick="run(this, savePurchase)">Kharid Save Karein</button>
+        </div>
+        <div class="card">
+          <h3>Consumption (jo istemal hua)</h3>
+          <label>Date</label><input type="date" id="coDate">
+          <label>Item</label><select id="coItem" onchange="onConsumeItemPick()"></select>
+          <div class="row">
+            <div><label>Kitna istemal hua</label><input type="number" id="coQty" step="any" inputmode="decimal" placeholder="e.g. 2.5"></div>
+            <div><label>Unit</label>
+              <select id="coUnit"><option value="kg">kg</option><option value="g">gram</option><option value="piece">piece</option><option value="dozen">dozen</option><option value="litre">litre</option></select></div>
+          </div>
+          <p class="muted" style="margin-top:10px">Mahine ke end par "Monthly Bill" page par hisab ka tareeqa "Consumption" chun lein, to sirf istemal hui cheezon ki qeemat per day rate mein judegi.</p>
+          <button class="btn block" onclick="run(this, saveConsumption)">Consumption Save Karein</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:12px">
+          <h3 style="margin:0">Mahine ka Hisab (item-wise)</h3>
+          <input type="month" id="itMonth" style="width:auto" onchange="loadItemSummary()">
+        </div>
+        <div id="itSummary"></div>
+      </div>
+      <div class="card"><h3>Aap ki aakhri kharid</h3><div id="miniPurchase"></div></div>
+      <div class="card"><h3>Aap ki aakhri consumption</h3><div id="miniConsumption"></div></div>
+    </section>
+
+    <!-- MEMBERS -->
+    <section id="page-members" class="page">
+      <div class="page-head"><div><h2>Members &amp; Advance</h2><p>Naye member, advance jama aur rates</p></div></div>
+      <div class="grid two">
+        <div class="card">
+          <h3>Mazeed Advance Jama Karein</h3>
+          <label>Date</label><input type="date" id="advDate">
+          <label>Member (Maujooda Balance ke saath)</label><select id="advMemberSelect"></select>
+          <label>Raqam (Rs.)</label><input type="number" id="advAddAmount" placeholder="e.g. 5000" inputmode="decimal">
+          <label>Note (Optional)</label><input type="text" id="advNote" placeholder="e.g. Cash / Online Transfer">
+          <button class="btn block" onclick="run(this, saveAdditionalAdvance)">Advance Jama Karein</button>
+        </div>
+        <div class="card">
+          <h3>Naya Member Shamil Karein</h3>
+          <label>Member Name</label><input type="text" id="memName" placeholder="e.g. Muhammad Ali">
+          <label>Member Type</label>
+          <select id="memType" onchange="memTypeChanged()">
+            <option value="Permanent">Permanent (Monthly Divide + Advance)</option>
+            <option value="Temporary">Temporary Guest (Company Claim, har din Rs. rate)</option>
+            <option value="Lunch_Only">Sirf Lunch Member (Fixed Rate)</option>
+          </select>
+          <div id="memAdvRow"><label>Shuruati Advance (Rs.)</label><input type="number" id="memAdvance" value="0" inputmode="decimal"></div>
+          <div id="memDesigRow" class="hidden"><label>Designation (claim voucher mein naam ke sath likha jayega)</label><input type="text" id="memDesig" placeholder="e.g. Engineer" maxlength="40">
+            <div class="muted" style="margin-top:4px">Temporary guest ki attendance lagte hi uska company guest claim ban jata he. Un ka bill nahi banta aur per day rate sirf permanent members ka hota he.</div></div>
+          <label>Phone Number (SMS ke liye, optional)</label><input type="tel" id="memPhone" placeholder="03001234567">
+          <label id="memEmpLbl">Employee / Register No. (claim voucher mein khud aayega, optional)</label><input type="text" id="memEmp" placeholder="e.g. 2950" maxlength="20">
+          <button class="btn block" onclick="run(this, saveMember)">Member Add Karein</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Members ki List, Phone aur Emp / Reg No.</h3>
+        <div id="memList"></div>
+      </div>
+      <div class="card"><h3>Aap ki aakhri advance entries</h3><div id="miniAdvance"></div></div>
+    </section>
+
+    <!-- BILL -->
+    <section id="page-bill" class="page">
+      <div class="page-head">
+        <div><h2>Monthly Bill</h2><p>Per day rate, member-wise bill aur WhatsApp slips</p></div>
+        <div style="display:flex; gap:8px;">
+          <input type="month" id="billMonth">
+          <button class="btn" onclick="run(this, loadBill)">Calculate</button>
+        </div>
+      </div>
+      <div id="billOutput"></div>
+      <div id="waListBox" class="card hidden">
+        <h3>WhatsApp Bill Image (har member ke liye)</h3>
+        <p class="muted" style="margin:0 0 10px">Member chunein: bill ki image ban jayegi. Phir WhatsApp par bhejein, image save karein ya us ke number par chat kholein.</p>
+        <div id="waListBody"></div>
+      </div>
+      <div id="smsBox" class="card hidden">
+        <h3>SMS Bhejein (har member ke liye)</h3>
+        <p class="muted" style="margin:0 0 10px">Button dabane par aap ke phone ki SMS app is member ke number aur bill ke saath khul jayegi. Phir "Send" dabayen.</p>
+        <div id="smsBody"></div>
+      </div>
+      <div id="waSlipBox" class="card hidden">
+        <h3 id="waSlipTitle">WhatsApp Slip</h3>
+        <textarea id="waSlipText" rows="13" readonly></textarea>
+        <div class="btn-row">
+          <button class="btn blue" onclick="copySlipText()">Copy Slip</button>
+          <button class="btn wa" onclick="openWhatsAppShare()">WhatsApp Par Bhejein</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENTRIES -->
+    <section id="page-entries" class="page">
+      <div class="page-head"><div><h2>Recent Entries</h2><p>Ye aap ke mess ki entries hain. Shared mess mein dono secretary delete kar sakte hain, aur &quot;Entry by&quot; mein likha hota he kis ne ki.</p></div></div>
+      <div class="card">
+        <div class="row">
+          <div><label>Qism</label>
+            <select id="entType" onchange="loadEntries()">
+              <option value="expense">Daily Kharcha</option>
+              <option value="advance">Advance / Ledger</option>
+              <option value="guest">Guest / Lunch</option>
+              <option value="purchase">Sabzi / Fruit Kharid</option>
+              <option value="consumption">Sabzi / Fruit Consumption</option>
+              <option value="attendance">Attendance</option>
+              <option value="claim">Company Claim (raqam mili)</option>
+              <option value="cash">Cash</option>
+            </select></div>
+          <div><label>Mahina</label><input type="month" id="entMonth" onchange="loadEntries()"></div>
+        </div>
+        <div style="margin-top:14px" id="entList"></div>
+      </div>
+    </section>
+
+    <!-- COMPANY CLAIM -->
+    <section id="page-claim" class="page">
+      <div class="page-head">
+        <div><h2>Company Guest Claim</h2><p>Guest ka hisab, claim voucher (PDF), raqam receive aur baqi</p></div>
+        <div><input type="month" id="clMonth" onchange="claimMonthChanged()"></div>
+      </div>
+      <div id="clBody"></div>
+      <div class="card">
+        <h3>Naya Claim Voucher Banayein (PDF)</h3>
+        <p class="muted" style="margin:0 0 10px">Guest / Lunch page par jo company guest ki date aur hazri likhi he, usi se voucher khud ban jata he. Naam aur date ka muddat chunein.</p>
+        <div class="row">
+          <div><label>Claim kis ke naam se (MR.)</label><input type="text" id="clClaimant" list="clClaimants" placeholder="Member ya apna naam"><datalist id="clClaimants"></datalist></div>
+          <div><label>EMP / REG No. (naam se khud aata he)</label><input type="text" id="clEmp" placeholder="e.g. 2950"></div>
+        </div>
+        <div class="row">
+          <div><label>Se (shuru ki date)</label><input type="date" id="clFrom"></div>
+          <div><label>Tak (aakhri date)</label><input type="date" id="clTo"></div>
+        </div>
+        <label>Voucher ki Date</label>
+        <input type="date" id="clVDate">
+        <button class="btn block" onclick="run(this, makeVoucher)">Voucher (PDF) Banayein</button>
+      </div>
+      <div class="card">
+        <h3>Claim ki Raqam Receive Hui (entry)</h3>
+        <label>Kaunsa voucher</label>
+        <select id="clVoucher" onchange="voucherPicked()"></select>
+        <div class="row">
+          <div><label>Receive ki Date</label><input type="date" id="clDate"></div>
+          <div><label>Raqam mili (Rs.)</label><input type="number" id="clAmount" inputmode="decimal" placeholder="e.g. 18900"></div>
+        </div>
+        <label>Note (optional)</label>
+        <input type="text" id="clNote" placeholder="e.g. Cheque no. / Bank transfer">
+        <button class="btn block" onclick="run(this, saveClaim)">Receive Entry Save Karein</button>
+      </div>
+      <div class="card"><h3>Receive ki entries</h3><div id="clList"></div></div>
+      <div class="card">
+        <h3>Voucher ki Settings (form ke upar chhapne wala text)</h3>
+        <div class="row">
+          <div><label>Company</label><input type="text" id="vsCompany"></div>
+          <div><label>Cash Imprest line</label><input type="text" id="vsImprest"></div>
+        </div>
+        <div class="row">
+          <div><label>Location</label><input type="text" id="vsLocation"></div>
+          <div><label>Mess ka naam</label><input type="text" id="vsMess"></div>
+        </div>
+        <button class="btn block" onclick="run(this, saveVoucherSet)">Settings Save Karein</button>
+      </div>
+    </section>
+
+    <!-- CASH -->    <!-- CASH -->
+    <section id="page-cash" class="page">
+      <div class="page-head">
+        <div><h2>Cash</h2><p>Kitna cash mila, kitna kharch hua aur kitna bacha</p></div>
+        <div><input type="month" id="cashMonth" onchange="loadCashPage()"></div>
+      </div>
+      <div id="cashBody"></div>
+      <div class="card">
+        <h3>Cash Entry</h3>
+        <div class="row">
+          <div><label>Date</label><input type="date" id="cashDate"></div>
+          <div><label>Qism</label>
+            <select id="cashType">
+              <option value="In">Cash Mila (aaya)</option>
+              <option value="Out">Cash Kharch / Wapas (gaya)</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <div><label>Raqam (Rs.)</label><input type="number" id="cashAmount" inputmode="decimal" placeholder="e.g. 20000"></div>
+          <div><label>Note (optional)</label><input type="text" id="cashNote" placeholder="e.g. Company se / Secretary ko wapas"></div>
+        </div>
+        <button class="btn block" onclick="run(this, saveCash)">Cash Entry Save Karein</button>
+        <p class="muted" style="margin:10px 0 0">Daily Kharcha aur Sabzi/Fruit ki kharid khud cash se kharch ginay jate hain. Company se mili claim ki raqam bhi khud cash mein judti he, use yahan dobara na likhein.</p>
+      </div>
+      <div class="card"><h3>Cash ki entries</h3><div id="cashList"></div></div>
+    </section>
+
+    <!-- USERS -->
+    <section id="page-users" class="page">
+      <div class="page-head"><div><h2>Account &amp; Users</h2><p>PIN aur users ka intezam</p></div></div>
+      <div class="card">
+        <h3>Apna PIN Badlein</h3>
+        <div class="row">
+          <div><label>Purana PIN</label><input type="password" id="oldPin" inputmode="numeric"></div>
+          <div><label>Naya PIN (4-8 digits)</label><input type="password" id="newPin" inputmode="numeric"></div>
+        </div>
+        <button class="btn block" onclick="run(this, changePin)">PIN Badlein</button>
+      </div>
+      <div class="card" id="partnerCard">
+        <h3>Dusra Mess Secretary (Partner)</h3>
+        <p class="muted" style="margin:0 0 10px">Agar mess do secretary milkar chalate hain to yahan dusre secretary ko request bhejein. Wo apne account mein Accept karein to dono ki entries aur attendance aik hi hisab mein chalengi, aur har entry par likha hoga ke kis ne ki.</p>
+        <div id="partnerBody"><div class="empty">Load ho raha he...</div></div>
+      </div>
+      <div class="admin-only hidden">
+        <div class="card" id="reqCard">
+          <h3>Signup Requests (approval ke liye)</h3>
+          <div id="reqList"></div>
+        </div>
+        <div class="card">
+          <h3>Logo (abhi PPL ka logo laga he)</h3>
+          <p class="muted" style="margin:0 0 10px">PPL ka logo pehle se laga he. Agar koi aur logo lagana ho to PNG ya JPG chunein, ye login page, menu aur bill ki images mein sab ko nazar aayega. "Logo Hataein" se wapas PPL ka logo aa jata he.</p>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg" onchange="run(null, uploadLogo)">
+          <div style="margin-top:12px"><img id="logoPrev" alt="Logo" style="display:none; max-height:80px; border:1px solid var(--line); border-radius:10px; padding:6px; background:#fff"></div>
+          <button class="btn ghost" style="margin-top:12px" onclick="run(this, removeLogo)">PPL Logo par Wapas Jayein</button>
+        </div>
+        <div class="card">
+          <h3>Naya User Banayein</h3>
+          <div class="row">
+            <div><label>Naam</label><input type="text" id="newUserName"></div>
+            <div><label>PIN (4-8 digits)</label><input type="password" id="newUserPin" inputmode="numeric"></div>
+          </div>
+          <button class="btn block" onclick="run(this, createUser)">User Banayein</button>
+        </div>
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:12px">
+            <h3 style="margin:0">Sab Users ka Khulasa (har ka alag data)</h3>
+            <input type="month" id="ovMonth" style="width:auto" onchange="loadOverview()">
+          </div>
+          <div id="ovBody"></div>
+        </div>
+        <div class="card"><h3>Tamam Users</h3><div id="userList"></div></div>
+        <div class="card"><h3>Admin ke Badlav (Audit)</h3><p class="muted" style="margin:0 0 10px">Admin ne kisi user ke data mein jo bhi badla, delete kiya ya likha, yahan likha rehta he.</p><div id="auditList"></div></div>
+      </div>
+    </section>
+    <footer class="site-foot">
+      <div>Page prepared by <b>soomar-kdt</b></div>
+      <div>Any query? <b>Contact us:</b> <a href="mailto:soomar@ymail.com?subject=Mess%20Management%20Query">soomar@ymail.com</a></div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  /* ============ Icons ============ */
+  const ICONS = {
+    home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
+    check: '<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+    coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>',
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+    list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+    briefcase: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+    wallet: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    package: '<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'
+  };
+  const icon = n => `<svg class="ic" viewBox="0 0 24 24">${ICONS[n]}</svg>`;
+
+  const PAGES = [
+    { id: 'dashboard',  label: 'Dashboard',       c: ['#a78bfa', '#ec4899'], ic: 'home',   load: () => loadDashboard() },
+    { id: 'expense',    label: 'Daily Kharcha',   c: ['#fb923c', '#ef4444'], ic: 'cart',   load: () => loadMini('expense', 'miniExpense') },
+    { id: 'attendance', label: 'Attendance',      c: ['#34d399', '#059669'], ic: 'check',  load: () => loadAttendance() },
+    { id: 'guest',      label: 'Guest / Lunch',   c: ['#fbbf24', '#f97316'], ic: 'coffee', load: () => { loadMini('guest', 'miniGuest'); loadRates(); } },
+    { id: 'claim',      label: 'Company Claim',   c: ['#38bdf8', '#2563eb'], ic: 'briefcase', load: () => loadClaimPage() },
+    { id: 'cash',       label: 'Cash',            c: ['#4ade80', '#0d9488'], ic: 'wallet', load: () => loadCashPage() },
+    { id: 'items',      label: 'Sabzi / Fruit',   c: ['#a3e635', '#16a34a'], ic: 'package', load: () => loadItemsPage() },
+    { id: 'members',    label: 'Members',         c: ['#c084fc', '#7c3aed'], ic: 'users',  load: () => loadMembersPage() },
+    { id: 'bill',       label: 'Monthly Bill',    c: ['#22d3ee', '#0ea5e9'], ic: 'file',   load: () => {} },
+    { id: 'entries',    label: 'Recent Entries',  c: ['#fb7185', '#e11d48'], ic: 'list',   load: () => loadEntries() },
+    { id: 'users',      label: 'Account',         c: ['#818cf8', '#4f46e5'], ic: 'shield', load: () => loadUsersPage() }
+  ];
+
+  /* ============ Helpers ============ */
+  const $ = id => document.getElementById(id);
+  const state = { token: null, name: '', role: '', ws: '', shared: null, readOnly: false, page: 'dashboard', logo: '' };
+  let currentBillReport = null;
+
+  function localToday() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().split('T')[0];
+  }
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fmt = n => Number(n || 0).toLocaleString('en-US');
+  const cleanErr = e => String(e && e.message ? e.message : e).replace(/^(Exception|Error):\s*/i, '');
+
+  function toast(msg, kind) {
+    const t = document.createElement('div');
+    t.className = 'toast' + (kind === 'err' ? ' err' : '');
+    t.textContent = msg;
+    $('toasts').appendChild(t);
+    setTimeout(() => t.remove(), kind === 'err' ? 7000 : 4500);
+  }
+
+  // GitHub par chalane ke liye yahan Apps Script ka /exec link likhein (Apps Script ke andar khali chhod dein).
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwJHNAdQWMH9HpEIHQWlKzLJz3GYcH9JqFluTDaEbb7dCbgUWjZy8L_7zsSzvh7Rj5v/exec';
+  const IN_GAS = !!(window.google && google.script && google.script.run);
+  const OFFLINE_OK = !IN_GAS && !!API_URL;   // offline save sirf GitHub wale version mein
+
+  // GitHub (PWA) mein login yaad rehta he, Apps Script mein sirf tab tak
+  function store_() { return OFFLINE_OK ? localStorage : sessionStorage; }
+  function saveToken(t) { try { store_().setItem('mess_token', t || ''); } catch (e) {} }
+  function readToken() { try { return store_().getItem('mess_token') || ''; } catch (e) { return ''; } }
+  function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  const NET_MSG = 'Server se rabta nahi ho saka. Internet check karein.';
+  function netError() { const e = new Error(NET_MSG); e.net = true; return e; }
+
+  function apiRaw(fn, args, rid) {
+    if (IN_GAS) {
+      return new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
+      });
+    }
+    if (!API_URL) return Promise.reject(new Error('API_URL set nahi he. Index.html mein apna Apps Script /exec link likhein.'));
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 30000) : null;
+    return fetch(API_URL, {
+      method: 'POST', redirect: 'follow', signal: ctl ? ctl.signal : undefined,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args, rid: rid || undefined })
+    }).then(r => r.json(), () => { throw netError(); })
+      .then(j => { if (!j.ok) throw new Error(j.error || 'Server ne ghalti batayi.'); return j.data; })
+      .finally(() => { if (timer) clearTimeout(timer); });
+  }
+  function api(fn, ...args) { return apiRaw(fn, args, null); }
+
+  /* ---- Offline: entries ki queue aur purane data ka cache ---- */
+  const QUEUE_FNS = ['addExpense', 'addAdditionalAdvance', 'addGuestOrLunch', 'addItemPurchase', 'addItemConsumption', 'addCash', 'saveBulkAttendance', 'addMember'];
+  const CACHE_FNS = ['getDashboard', 'getMembersList', 'listEntries', 'getSettings', 'getAttendanceForDate', 'getItems', 'getItemSummary', 'getGuestClaim', 'getCashSummary', 'listUsers'];
+  const QLABEL = { addExpense: 'Kharcha', addAdditionalAdvance: 'Advance', addGuestOrLunch: 'Guest/Lunch', addItemPurchase: 'Sabzi/Fruit khareed', addItemConsumption: 'Sabzi/Fruit istemal', addCash: 'Cash', saveBulkAttendance: 'Attendance', addMember: 'Member' };
+  const qRead = () => lsGet('mess_queue', []);
+  const qWrite = q => lsSet('mess_queue', q);
+  const newRid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const cKey = (fn, args) => 'mc|' + (state.name || '') + '|' + (state.ws || '') + '|' + fn + '|' + JSON.stringify(args);
+  function cachePut(fn, args, res) { lsSet(cKey(fn, args), res); }
+  function cacheGet(fn, args) { return lsGet(cKey(fn, args), undefined); }
+  function mineQueue() { return qRead().filter(x => x.user === state.name); }
+
+  function renderSync() {
+    const el = document.getElementById('syncBar'); if (!el) return;
+    if (!OFFLINE_OK || !state.name) { el.classList.add('hidden'); return; }
+    const q = mineQueue(), failed = q.filter(x => x.err), waiting = q.filter(x => !x.err);
+    const off = navigator.onLine === false;
+    let h = '';
+    if (off) h += '<div class="sb warn"><b>Offline:</b> internet nahi he. Nayi entries phone mein save hongi aur internet aane par khud Sheet mein chali jayengi.</div>';
+    if (state.stale) h += '<div class="sb warn">Ye purana (aakhri baar online dekha hua) data he.</div>';
+    if (waiting.length) h += `<div class="sb info"><span><b>${waiting.length}</b> entries sync ka intezar kar rahi hain.</span><button class="btn sm" onclick="flushQueue(true)">Abhi Sync Karein</button></div>`;
+    failed.forEach(x => {
+      h += `<div class="sb bad"><span><b>${esc(x.label || x.fn)}</b> sync nahi ho saki: ${esc(x.err)}</span><button class="btn ghost sm" onclick="dropQueued('${x.id}')">Hata dein</button></div>`;
+    });
+    el.innerHTML = h; el.classList.toggle('hidden', !h);
+  }
+  function dropQueued(id) { qWrite(qRead().filter(x => x.id !== id)); renderSync(); }
+
+  let flushing = false;
+  async function flushQueue(manual) {
+    if (!OFFLINE_OK || flushing || !state.token || !state.name) return;
+    const todo = mineQueue().filter(x => !x.err);
+    if (!todo.length) { renderSync(); return; }
+    flushing = true; let done = 0;
+    try {
+      for (const it of todo) {
+        try {
+          await apiRaw(it.fn, [state.token].concat(it.args), it.rid);
+          qWrite(qRead().filter(x => x.id !== it.id)); done++;
+        } catch (e) {
+          if (e.net) { if (manual) toast('Abhi internet nahi he.', 'err'); break; }
+          if (/Session khatam|Login zaroori/.test(cleanErr(e))) { toast('Dobara login karein, phir entries sync ho jayengi.', 'err'); showLogin(); break; }
+          const q = qRead(); const x = q.find(z => z.id === it.id); if (x) { x.err = cleanErr(e); qWrite(q); }
+        }
+      }
+    } finally { flushing = false; }
+    if (done) { toast(done + ' entries Sheet mein sync ho gayin.'); try { refreshCurrent(); } catch (e) {} }
+    renderSync();
+  }
+
+  function authApi(fn, ...args) {
+    const canQueue = OFFLINE_OK && QUEUE_FNS.indexOf(fn) !== -1 && !state.viewing;
+    const rid = canQueue ? newRid() : null;
+    return apiRaw(fn, [state.token].concat(args), rid).then(res => {
+      if (OFFLINE_OK && CACHE_FNS.indexOf(fn) !== -1) { cachePut(fn, args, res); if (state.stale) { state.stale = false; renderSync(); } }
+      return res;
+    }).catch(e => {
+      if (e.net && OFFLINE_OK) {
+        if (canQueue) {
+          const q = qRead();
+          q.push({ id: rid, rid: rid, user: state.name, fn: fn, args: args, at: Date.now(), label: QLABEL[fn] || fn });
+          if (!qWrite(q)) throw new Error('Phone mein jagah nahi, entry save nahi hui.');
+          renderSync();
+          return 'Internet nahi he. Entry phone mein save ho gayi, internet aane par khud Sheet mein chali jayegi.';
+        }
+        if (CACHE_FNS.indexOf(fn) !== -1) {
+          const c = cacheGet(fn, args);
+          if (c !== undefined) { state.stale = true; renderSync(); return c; }
+        }
+      }
+      if (/Session khatam|Login zaroori/.test(cleanErr(e))) { showLogin(); }
+      throw e;
+    });
+  }
+  window.addEventListener('online', () => { renderSync(); flushQueue(false); });
+  window.addEventListener('offline', renderSync);
+  setInterval(() => { if (navigator.onLine !== false) flushQueue(false); }, 60000);
+
+  async function run(btn, fn) {
+    if (btn) btn.disabled = true;
+    try { await fn(); } catch (e) { toast(cleanErr(e), 'err'); }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  function modal({ title, text, input, okLabel, danger, value }) {
+    return new Promise(resolve => {
+      $('mTitle').textContent = title;
+      $('mText').textContent = text || '';
+      const inp = $('mInput');
+      if (input) { inp.classList.remove('hidden'); inp.type = input; inp.value = value || ''; setTimeout(() => inp.focus(), 50); }
+      else inp.classList.add('hidden');
+      const ok = $('mOk'); ok.textContent = okLabel || 'OK';
+      ok.className = 'btn' + (danger ? ' danger' : '');
+      $('modal').classList.remove('hidden');
+      const done = v => { $('modal').classList.add('hidden'); ok.onclick = null; $('mCancel').onclick = null; resolve(v); };
+      ok.onclick = () => done(input ? inp.value : true);
+      $('mCancel').onclick = () => done(null);
+    });
+  }
+
+  /* ============ Login / Session ============ */
+  function showLogin() {
+    state.token = null; saveToken('');
+    state.name = ''; state.stale = false; state.shared = null; renderSync(); renderShared();
+    document.body.classList.remove('ro');
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    $('loginPin').value = '';
+  }
+
+  async function startApp(session) {
+    state.name = session.name; state.role = session.role;
+    state.ws = session.ws || session.name; state.readOnly = false; state.viewing = !!session.viewing; state.viewName = session.viewName || ''; state.shared = session.shared || null;
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('avatar').textContent = state.name.trim().charAt(0).toUpperCase();
+    $('whoName').textContent = state.name;
+    $('whoRole').textContent = state.role === 'Admin' ? 'Admin' : 'User';
+    document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', state.role !== 'Admin'));
+    applyViewState(); renderShared();
+    buildNav();
+    if (state.role === 'Admin') loadViewOptions();
+    navigate('dashboard');
+    renderSync(); flushQueue(false);
+  }
+
+  function renderShared() {
+    const el = $('sharedBar');
+    if (state.shared && !state.viewing) {
+      el.innerHTML = 'Shared mess: <b>' + esc(state.shared.owner) + '</b> + <b>' + esc(state.shared.partner) + '</b>. Dono ki entries aik hi hisab mein hain, har entry par likha hota he ke kis ne ki.';
+      el.classList.remove('hidden');
+    } else { el.classList.add('hidden'); el.innerHTML = ''; }
+  }
+
+  // Admin kisi aur ka data dekh raha ho to banner aur "sirf dekhne ke liye" mode
+  function applyViewState() {
+    document.body.classList.remove('ro');
+    const b = $('roBanner');
+    if (state.viewing) {
+      b.classList.remove('hidden');
+      b.innerHTML = `<span>Admin ikhtiyar: aap <b>${esc(state.viewName || state.ws)}</b> ka data dekh aur badal sakte hain (entry, edit, delete, claim, cash, attendance). Har badlav "Audit" mein likha jata he.</span>
+        <button class="btn ghost sm" onclick="run(this, () => switchView(''))">Mera Data par wapis</button>`;
+    } else {
+      b.classList.add('hidden'); b.innerHTML = '';
+    }
+  }
+
+  async function loadViewOptions() {
+    try {
+      const users = await authApi('listUsers');
+      const sel = $('viewSelect');
+      sel.innerHTML = `<option value="">Mera Data (${esc(state.name)})</option>` +
+        users.filter(u => u.name !== state.name).map(u => `<option value="${esc(u.name)}">${esc(u.name)} ka data</option>`).join('');
+      sel.value = state.viewing ? state.viewName : '';
+    } catch (e) { toast(cleanErr(e), 'err'); }
+  }
+
+  async function switchView(name) {
+    const r = await authApi('setViewAs', name);
+    state.ws = r.ws; state.readOnly = false; state.viewing = !!r.viewing; state.viewName = r.viewName || '';
+    applyViewState(); renderShared();
+    $('viewSelect').value = state.viewing ? state.viewName : '';
+    currentBillReport = null;
+    $('billOutput').innerHTML = '';
+    ['waSlipBox', 'smsBox', 'waListBox'].forEach(id => $(id).classList.add('hidden'));
+    refreshCurrent();
+  }
+
+  async function doLogin() {
+    const name = $('loginName').value.trim();
+    const pin = $('loginPin').value;
+    if (!name || !pin) throw new Error('Naam aur PIN dono likhein.');
+    const r = await api('login', name, pin);
+    state.token = r.token; saveToken(r.token);
+    lsSet('mess_sess', { name: r.name, role: r.role });
+    await startApp({ name: r.name, role: r.role });
+  }
+
+  async function doCreateAdmin() {
+    const name = $('adminName').value.trim();
+    const p1 = $('adminPin').value, p2 = $('adminPin2').value;
+    if (!name) throw new Error('Naam likhein.');
+    if (p1 !== p2) throw new Error('Dono PIN aik jaise nahi hain.');
+    const msg = await api('createFirstAdmin', name, p1);
+    toast(msg);
+    $('firstAdminForm').classList.add('hidden');
+    $('loginForm').classList.remove('hidden');
+    $('loginName').value = name;
+  }
+
+  async function doLogout() {
+    try { await api('logout', state.token); } catch (e) {}
+    showLogin();
+  }
+
+  /* ============ Navigation ============ */
+  function buildNav() {
+    $('nav').innerHTML = PAGES.map(p => `<button class="nav-btn" data-page="${p.id}" style="--c1:${p.c[0]};--c2:${p.c[1]}" onclick="navigate('${p.id}')"><span class="chip">${icon(p.ic)}</span><span>${p.label}</span></button>`).join('');
+  }
+
+  function navigate(id) {
+    state.page = id;
+    document.querySelectorAll('.page').forEach(s => s.classList.remove('active'));
+    $('page-' + id).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === id));
+    const p = PAGES.find(x => x.id === id);
+    if (p) p.load();
+    window.scrollTo(0, 0);
+  }
+  function refreshCurrent() { const p = PAGES.find(x => x.id === state.page); if (p) p.load(); }
+
+  /* ============ Entries table (shared) ============ */
+  function entriesTable(list, type) {
+    if (!list.length) return '<div class="empty">Koi entry nahi mili.</div>';
+    let h = '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Tafseel</th><th class="num">Raqam</th><th>Entry by</th><th></th></tr></thead><tbody>';
+    list.forEach(e => {
+      const action = e.canDelete
+        ? (e.canEdit ? `<button class="btn ghost sm edit-btn" data-type="${type}" data-id="${esc(e.id)}">Edit</button> ` : '') + `<button class="btn danger sm del-btn" data-type="${type}" data-id="${esc(e.id)}">Delete</button>`
+        : `<span class="lock" title="${esc(e.reason)}">&#128274; ${esc(e.reason)}</span>`;
+      h += `<tr>
+        <td>${esc(e.date)}</td>
+        <td><b>${esc(e.title)}</b><div class="muted">${esc(e.detail)}</div></td>
+        <td class="num">${e.amount == null ? '&mdash;' : 'Rs. ' + fmt(e.amount)}</td>
+        <td>${e.by ? (e.by === state.name ? esc(e.by) + ' <span class="muted">(aap)</span>' : '<span class="badge admin">' + esc(e.by) + '</span>') : '<span class="muted">&mdash;</span>'}</td>
+        <td class="act">${action}</td></tr>`;
+    });
+    return h + '</tbody></table></div>';
+  }
+
+  /* ============ Admin: entry edit ============ */
+  const EDIT_DEFS = {
+    expense: [['date', 'Date', 'date'], ['category', 'Category', 'text'], ['desc', 'Tafseel', 'text'], ['amount', 'Raqam (Rs.)', 'number']],
+    guest: [['date', 'Date', 'date'], ['ref', 'Naam / Tafseel', 'text'], ['count', 'Din / tadad', 'number'], ['rate', 'Rate (Rs.)', 'number']],
+    cash: [['date', 'Date', 'date'], ['type', 'Qisam (In = mila, Out = kharch)', 'cashtype'], ['amount', 'Raqam (Rs.)', 'number'], ['note', 'Note', 'text']],
+    claim: [['date', 'Receive ki date', 'date'], ['amount', 'Raqam (Rs.)', 'number'], ['note', 'Note', 'text']],
+    advance: [['date', 'Date', 'date'], ['amount', 'Raqam (Rs.)', 'number'], ['note', 'Note', 'text']],
+    purchase: [['date', 'Date', 'date'], ['qty', 'Miqdar', 'number'], ['amount', 'Raqam (Rs.)', 'number']],
+    consumption: [['date', 'Date', 'date'], ['qty', 'Miqdar', 'number']]
+  };
+  function editDialog(title, defs, vals) {
+    return new Promise(resolve => {
+      const back = document.createElement('div');
+      back.id = 'editModal';
+      back.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1100;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+      const fields = defs.map(d => {
+        const k = d[0], lbl = d[1], t = d[2], v = vals[k] === undefined ? '' : vals[k];
+        if (t === 'cashtype') return `<label>${lbl}</label><select data-k="${k}"><option value="In" ${v === 'In' ? 'selected' : ''}>In (cash mila)</option><option value="Out" ${v === 'Out' ? 'selected' : ''}>Out (kharch / wapas)</option></select>`;
+        return `<label>${lbl}</label><input data-k="${k}" type="${t}" ${t === 'number' ? 'inputmode="decimal" step="any"' : ''} value="${esc(v)}">`;
+      }).join('');
+      back.innerHTML = `<div class="modal-box" style="max-width:420px"><h4>${esc(title)}</h4><p>Admin ikhtiyar se badlav. Ye badlav Audit mein likha jaega.</p>${fields}
+        <div class="modal-actions"><button class="btn ghost" data-x="cancel">Cancel</button><button class="btn" data-x="ok">Save</button></div></div>`;
+      document.body.appendChild(back);
+      const done = v => { back.remove(); resolve(v); };
+      back.querySelector('[data-x=cancel]').onclick = () => done(null);
+      back.querySelector('[data-x=ok]').onclick = () => {
+        const out = {}; back.querySelectorAll('[data-k]').forEach(el => { out[el.dataset.k] = el.value; });
+        done(out);
+      };
+    });
+  }
+  document.addEventListener('click', async ev => {
+    const btn = ev.target.closest('.edit-btn');
+    if (!btn) return;
+    btn.disabled = true;
+    try {
+      const cur = await authApi('getEntryForEdit', btn.dataset.type, btn.dataset.id);
+      const vals = await editDialog('Entry badlein', EDIT_DEFS[btn.dataset.type] || [], cur.fields);
+      if (!vals) { btn.disabled = false; return; }
+      toast(await authApi('editEntry', btn.dataset.type, btn.dataset.id, vals));
+      refreshCurrent();
+    } catch (e) { toast(cleanErr(e), 'err'); btn.disabled = false; }
+  });
+
+  async function loadAudit() {
+    const el = $('auditList'); if (!el) return;
+    try {
+      const rows = await authApi('listAudit');
+      el.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Waqt</th><th>Admin</th><th>Kis ka data</th><th>Kaam</th><th>Tafseel</th></tr></thead><tbody>' +
+        rows.map(r => `<tr><td class="muted">${esc(r.when)}</td><td>${esc(r.admin)}</td><td>${esc(r.owner)}</td><td><b>${esc(r.action)}</b></td><td class="muted" style="max-width:340px;overflow-wrap:anywhere">${esc(r.detail)}</td></tr>`).join('') + '</tbody></table></div>'
+        : '<div class="empty">Abhi koi badlav nahi.</div>';
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  document.addEventListener('click', async ev => {
+    const btn = ev.target.closest('.del-btn');
+    if (!btn) return;
+    const needPin = btn.dataset.type === 'claim';
+    const ok = await modal(needPin
+      ? { title: 'Claim receive entry delete karein?', text: 'Ye nazuk kaam he. Delete karne ke liye apna PIN likhein. Raqam cash se bhi kam ho jayegi.', input: 'password', okLabel: 'Delete', danger: true }
+      : { title: 'Entry delete karein?', text: 'Ye entry hamesha ke liye hat jayegi. Kya aap yaqeen se delete karna chahte hain?', okLabel: 'Haan, Delete', danger: true });
+    if (!ok) return;
+    btn.disabled = true;
+    try {
+      const msg = await authApi('deleteEntry', btn.dataset.type, btn.dataset.id, needPin ? ok : undefined);
+      toast(msg);
+      refreshCurrent();
+    } catch (e) { toast(cleanErr(e), 'err'); btn.disabled = false; }
+  });
+
+  async function loadMini(type, elId) {
+    const el = $(elId);
+    el.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const list = await authApi('listEntries', type, localToday().slice(0, 7), { limit: 5 });
+      el.innerHTML = entriesTable(list, type);
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  async function loadEntries() {
+    const el = $('entList');
+    el.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const type = $('entType').value;
+      const list = await authApi('listEntries', type, $('entMonth').value, { limit: 200 });
+      el.innerHTML = pendingHtml() + entriesTable(list, type);
+    } catch (e) { el.innerHTML = pendingHtml() + `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+  // Offline mein phone par save hui entries (jab tak sync na hon yahan nazar aati hain)
+  function qSummary(it) {
+    const d = it.args && it.args[0] || {};
+    const bits = [];
+    if (d.date) bits.push(dmy(d.date));
+    const nm = d.item || d.name || d.ref || d.category || d.note;
+    if (nm) bits.push(nm);
+    if (d.records) bits.push(d.records.length + ' members');
+    if (d.amount) bits.push('Rs. ' + d.amount);
+    return bits.join(' - ');
+  }
+  function pendingHtml() {
+    if (!OFFLINE_OK) return '';
+    const q = mineQueue().filter(x => !x.err);
+    if (!q.length) return '';
+    return '<div class="notice warn" style="margin-bottom:14px"><b>Phone mein save (sync baqi): ' + q.length + '</b><div class="muted" style="margin:2px 0 8px">Ye entries internet aane par khud Sheet mein chali jayengi. Jab tak aap khud delete na karein ye phone mein rehti hain.</div>' +
+      q.map(x => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px solid rgba(0,0,0,.08)"><span><b>${esc(x.label || x.fn)}</b> <span class="muted">${esc(qSummary(x))}</span></span><button class="btn ghost sm" onclick="dropQueued('${esc(x.id)}'); loadEntries()">Hata dein</button></div>`).join('') + '</div>';
+  }
+
+  /* ============ Charts (SVG, bina kisi library ke) ============ */
+  const PAL = ['#0f766e', '#2563eb', '#f59e0b', '#7c3aed', '#dc2626', '#64748b'];
+  const NODATA = '<div class="empty">Abhi koi data nahi.</div>';
+  function niceMax(v) { if (!(v > 0)) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+  function kfmt(v) { return v >= 1000 ? (Math.round(v / 100) / 10) + 'k' : String(Math.round(v * 10) / 10); }
+
+  function barChart(vals, color, unit) {
+    const n = vals.length;
+    if (!n || !vals.some(v => v > 0)) return NODATA;
+    const W = 640, H = 220, L = 44, R = 8, T = 10, B = 26, iw = W - L - R, ih = H - T - B;
+    const max = niceMax(Math.max.apply(null, vals)), bw = iw / n;
+    let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = T + ih - ih * i / 4;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7280">${kfmt(max * i / 4)}</text>`;
+    }
+    vals.forEach((v, i) => {
+      const h = ih * v / max, x = L + i * bw + bw * 0.15;
+      s += `<rect x="${x}" y="${T + ih - h}" width="${bw * 0.7}" height="${Math.max(h, 0)}" rx="3" fill="${color}"><title>Din ${i + 1}: ${unit}${fmt(v)}</title></rect>`;
+      if (n <= 16 || (i + 1) % 5 === 0 || i === 0) s += `<text x="${x + bw * 0.35}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6b7280">${i + 1}</text>`;
+    });
+    return s + '</svg>';
+  }
+
+  function lineChart(vals, color) {
+    const pts = vals.map((v, i) => ({ v: v, i: i })).filter(p => p.v != null);
+    if (pts.length < 1) return NODATA;
+    const n = vals.length, W = 640, H = 220, L = 44, R = 14, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
+    const max = niceMax(Math.max.apply(null, pts.map(p => p.v)));
+    const X = i => L + (n === 1 ? iw / 2 : iw * i / (n - 1)), Y = v => T + ih - ih * v / max;
+    let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">`;
+    for (let i = 0; i <= 4; i++) {
+      const y = T + ih - ih * i / 4;
+      s += `<line x1="${L}" x2="${W - R}" y1="${y}" y2="${y}" stroke="#eef0f3"/><text x="${L - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7280">${kfmt(max * i / 4)}</text>`;
+    }
+    const d = pts.map((p, k) => (k ? 'L' : 'M') + X(p.i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+    s += `<path d="${d} L${X(pts[pts.length - 1].i).toFixed(1)} ${T + ih} L${X(pts[0].i).toFixed(1)} ${T + ih} Z" fill="${color}" opacity=".12"/>`;
+    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p => { s += `<circle cx="${X(p.i)}" cy="${Y(p.v)}" r="${pts.length > 20 ? 2.5 : 4}" fill="#fff" stroke="${color}" stroke-width="2"><title>Din ${p.i + 1}: Rs. ${p.v}/din</title></circle>`; });
+    for (let i = 0; i < n; i++) if (n <= 16 || (i + 1) % 5 === 0 || i === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6b7280">${i + 1}</text>`;
+    return s + '</svg>';
+  }
+
+  function donut(items, top, sub) {
+    const tot = items.reduce((a, b) => a + b.value, 0);
+    if (!(tot > 0)) return NODATA;
+    const R = 60, C = 2 * Math.PI * R;
+    let off = 0, s = '<svg class="chart" viewBox="0 0 180 180" style="max-width:220px;margin:auto">';
+    s += `<circle cx="90" cy="90" r="${R}" fill="none" stroke="#eef0f3" stroke-width="26"/>`;
+    items.forEach((it, i) => {
+      if (!(it.value > 0)) return;
+      const len = C * it.value / tot;
+      s += `<circle cx="90" cy="90" r="${R}" fill="none" stroke="${it.color || PAL[i % PAL.length]}" stroke-width="26" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 90 90)"><title>${esc(it.label)}: Rs. ${fmt(it.value)}</title></circle>`;
+      off += len;
+    });
+    s += `<text x="90" y="89" text-anchor="middle" font-size="17" font-weight="700" fill="#111827">${esc(top)}</text><text x="90" y="107" text-anchor="middle" font-size="11" fill="#6b7280">${esc(sub)}</text></svg>`;
+    return s;
+  }
+
+  function legend(items) {
+    return '<div class="legend">' + items.map((it, i) => `<span><i style="background:${it.color || PAL[i % PAL.length]}"></i>${esc(it.label)}: Rs. ${fmt(it.value)}</span>`).join('') + '</div>';
+  }
+
+  function hbars(rows) {
+    const max = Math.max.apply(null, [1].concat(rows.map(r => r.value)));
+    return rows.map(r => `<div class="hb"><div class="hb-l" title="${esc(r.label)}">${esc(r.label)}</div>
+      <div class="hb-t"><div class="hb-f" style="width:${Math.max(0, Math.min(100, r.pct != null ? r.pct : r.value / max * 100))}%;background:${r.color}"></div></div>
+      <div class="hb-v">${esc(r.text)}</div></div>`).join('');
+  }
+
+  /* ============ Dashboard ============ */
+  async function loadDashboard() {
+    const body = $('dashBody');
+    body.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const d = await authApi('getDashboard', $('dashMonth').value);
+      const t = d.totals, g = d.guest, c = d.cash;
+      let h = '';
+      if (state.role === 'Admin') {
+        try { const rq = await authApi('listSignupRequests'); if (rq.length) h += `<div class="notice warn"><b>${rq.length}</b> naye signup request approval ke intezar mein hain. <button class="btn ghost sm" onclick="navigate('users')">Dekhein</button></div>`; } catch (e) {}
+      }
+      if (d.mode === 'consumption') h += '<div class="notice info">Is mahine ka hisab consumption (istemal) ke mutabiq he.</div>';
+      if (d.warning) h += `<div class="notice warn">${esc(d.warning)}</div>`;
+
+      h += `<div class="hero">
+        <div><div class="sub">Abhi tak per day mess rate</div><div class="big">Rs. ${t.perDayRate.toFixed(2)}</div>
+          <div class="sub" style="margin-top:6px">${esc(monthLabel(d.month))} &middot; ${fmt(t.chargeableDays)} chargeable din</div></div>
+        <div class="mini">
+          <div><span class="sub">Total Kharcha</span><b>Rs. ${fmt(t.totalExpense)}</b></div>
+          <div><span class="sub">Net Kharcha</span><b>Rs. ${fmt(t.netExpense)}</b></div>
+          <div><span class="sub">Cash Bacha</span><b>Rs. ${fmt(c.remaining)}</b></div>
+          <div><span class="sub">Claim Baqi</span><b>Rs. ${fmt(g.pendingAmount)}</b></div>
+        </div></div>`;
+
+      h += `<div class="grid kpis">
+        <div class="kpi blue"><div class="lbl">Company Guest (is mahine)</div><div class="val">Rs. ${fmt(t.guestIncome)}</div></div>
+        <div class="kpi blue"><div class="lbl">Lunch Income</div><div class="val">Rs. ${fmt(t.lunchIncome)}</div></div>
+        <div class="kpi warn"><div class="lbl">Net Chargeable Days</div><div class="val">${fmt(t.chargeableDays)}</div></div>
+        <div class="kpi"><div class="lbl">Permanent Members</div><div class="val">${fmt(t.memberCount)}</div></div>
+      </div>`;
+
+      const spendTot = d.daily.spend.reduce((a, b) => a + b, 0);
+      let lastRate = null;
+      for (let i = d.daily.running.length - 1; i >= 0; i--) if (d.daily.running[i] != null) { lastRate = d.daily.running[i]; break; }
+
+      h += '<div class="charts">';
+      h += `<div class="card"><h3>Roz ka Kharcha (Rs.)</h3>${barChart(d.daily.spend, '#0f766e', 'Rs. ')}
+        <div class="muted" style="margin-top:6px">Is mahine ka kul: Rs. ${fmt(spendTot)} (kharcha + sabzi/fruit kharid)</div></div>`;
+      h += `<div class="card"><h3>Per Day Rate ka Rujhan</h3>${lineChart(d.daily.running, '#2563eb')}
+        <div class="muted" style="margin-top:6px">${lastRate != null ? 'Ab tak: Rs. ' + lastRate + ' per din (kharid ke hisab se, har din ke baad).' : 'Attendance ke baad rate nazar aayega.'}</div></div>`;
+
+      const cats = d.categories.map((x, i) => ({ label: x.label, value: x.value, color: PAL[i % PAL.length] }));
+      h += `<div class="card"><h3>Kharcha ki Qismein</h3>${donut(cats, 'Rs. ' + kfmt(spendTot), 'kharcha')}${cats.length ? legend(cats) : ''}</div>`;
+
+      const gItems = [{ label: 'Mil chuka', value: g.receivedAmount, color: '#16a34a' }, { label: 'Baqi (pending)', value: Math.max(g.pendingAmount, 0), color: '#f59e0b' }];
+      h += `<div class="card"><h3>Company Guest Claim (is mahine ka)</h3>${donut(gItems, 'Rs. ' + kfmt(g.pendingAmount), 'baqi')}${g.totalAmount > 0 ? legend(gItems) : ''}
+        <div class="muted" style="margin-top:8px">Kul guest din: <b>${fmt(g.totalDays)}</b> &middot; claim ho chuke: <b>${fmt(g.receivedDays)}</b> &middot; baqi: <b>${fmt(g.pendingDays)}</b></div>
+        <button class="btn ghost sm" style="margin-top:10px" onclick="navigate('claim')">Claim Page Kholein</button></div>`;
+
+      h += `<div class="card"><h3>Roz ki Hazri (present members)</h3>${barChart(d.daily.present, '#7c3aed', '')}</div>`;
+
+      const avail = c.cashIn + c.claimIn;
+      const used = c.spent + c.cashOut;
+      h += `<div class="card"><h3>Cash ka Hisab (sab ab tak)</h3>${hbars([
+        { label: 'Cash mila', value: c.cashIn, color: '#16a34a', text: 'Rs. ' + fmt(c.cashIn) },
+        { label: 'Claim se mila', value: c.claimIn, color: '#2563eb', text: 'Rs. ' + fmt(c.claimIn) },
+        { label: 'Kharch hua', value: used, color: '#dc2626', text: 'Rs. ' + fmt(used) },
+        { label: 'Bacha', value: Math.max(c.remaining, 0), color: c.remaining >= 0 ? '#0f766e' : '#dc2626', text: 'Rs. ' + fmt(c.remaining) }
+      ].map(r => Object.assign(r, { pct: avail > 0 ? r.value / avail * 100 : 0 })))}
+        <button class="btn ghost sm" style="margin-top:10px" onclick="navigate('cash')">Cash Page Kholein</button></div>`;
+      h += '</div>';
+
+      h += `<div class="card"><h3>Members ka Bill ab tak (${esc(d.month)})</h3>`;
+      if (!d.members.length) {
+        h += '<div class="empty">Koi permanent member nahi mila.</div>';
+      } else {
+        h += hbars(d.members.map(m => ({
+          label: m.name, value: m.bill, pct: m.advance > 0 ? m.bill / m.advance * 100 : (m.bill > 0 ? 100 : 0),
+          color: m.bill > m.advance ? '#dc2626' : '#0f766e', text: 'Rs. ' + fmt(m.bill) + ' / ' + fmt(m.advance)
+        })));
+        h += '<div class="muted" style="margin:6px 0 14px">Bar = jama (advance) ka kitna hissa bill mein lag chuka. Laal = bill jama se zyada.</div>';
+        h += '<div class="table-wrap"><table><thead><tr><th>Member</th><th class="num">Net Din</th><th class="num">Ab tak Bill</th><th class="num">Advance</th><th class="num">Balance</th><th>Halat</th></tr></thead><tbody>';
+        d.members.forEach(m => {
+          h += `<tr><td><b>${esc(m.name)}</b></td><td class="num">${m.netDays}</td><td class="num">Rs. ${fmt(m.bill)}</td>
+            <td class="num">Rs. ${fmt(m.advance)}</td>
+            <td class="num ${m.balance >= 0 ? 'pos' : 'neg'}">${m.balance >= 0 ? '+' : ''}${fmt(m.balance)}</td>
+            <td>${m.balance >= 0 ? '<span class="badge ok">Credit</span>' : '<span class="badge bad">Due</span>'}</td></tr>`;
+        });
+        h += '</tbody></table></div>';
+        const due = d.members.filter(m => m.balance < 0).length;
+        if (due) h += `<p class="muted" style="margin-top:10px">${due} member(s) ka advance bill se kam he, un se mazeed advance lene hain.</p>`;
+      }
+      h += '</div>';
+      body.innerHTML = h;
+    } catch (e) { body.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  /* ============ Rates ============ */
+  async function loadRates() {
+    try {
+      const s = await authApi('getSettings');
+      $('setLunchRate').value = s.lunchRate; $('setGuestRate').value = s.guestRate;
+    } catch (e) { toast(cleanErr(e), 'err'); }
+  }
+
+  /* ============ Company Claim (voucher) ============ */
+  let claimData = null;
+  const dmy = d => d ? String(d).slice(8, 10) + '-' + String(d).slice(5, 7) + '-' + String(d).slice(0, 4) : '';
+  function monthEnd(m) { const y = Number(m.slice(0, 4)), mo = Number(m.slice(5, 7)); return m + '-' + String(new Date(y, mo, 0).getDate()).padStart(2, '0'); }
+
+  function claimMonthChanged() {
+    const m = $('clMonth').value;
+    if (m) { $('clFrom').value = m + '-01'; $('clTo').value = monthEnd(m); }
+    loadClaimPage();
+  }
+
+  async function loadClaimPage() {
+    const body = $('clBody');
+    body.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const d = await authApi('getGuestClaim', $('clMonth').value);
+      claimData = d;
+      if (!$('clFrom').value) { $('clFrom').value = d.month + '-01'; $('clTo').value = monthEnd(d.month); }
+      if (!$('clVDate').value) $('clVDate').value = localToday();
+      if (!$('clClaimant').value) { $('clClaimant').value = d.claimant.me; clEmpAuto(); }
+      const names = [d.claimant.me].concat(d.claimant.members.filter(n => n !== d.claimant.me));
+      $('clClaimants').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
+      $('vsCompany').value = d.settings.company; $('vsImprest').value = d.settings.imprest;
+      $('vsLocation').value = d.settings.location; $('vsMess').value = d.settings.mess;
+
+      const pct = d.totalAmount > 0 ? Math.max(0, Math.min(100, d.receivedAmount / d.totalAmount * 100)) : 0;
+      let h = `<div class="grid kpis">
+        <div class="kpi blue"><div class="lbl">Guest Bill (${esc(monthLabel(d.month))})</div><div class="val">Rs. ${fmt(d.totalAmount)}</div></div>
+        <div class="kpi"><div class="lbl">Claim Mil Chuka</div><div class="val">Rs. ${fmt(d.receivedAmount)}</div></div>
+        <div class="kpi ${d.pendingAmount > 0 ? 'warn' : ''}"><div class="lbl">Baqi (Pending)</div><div class="val">Rs. ${fmt(d.pendingAmount)}</div></div>
+        <div class="kpi"><div class="lbl">Guest Din</div><div class="val" style="font-size:17px">${fmt(d.totalDays)} kul &middot; ${fmt(d.receivedDays)} claim &middot; ${fmt(d.pendingDays)} baqi</div></div>
+      </div>
+      <div class="card"><h3>Claim ki Peshraft (${esc(monthLabel(d.month))})</h3>
+        <div class="progress"><span style="width:${pct}%;background:#16a34a"></span><span style="width:${100 - pct}%;background:#f59e0b"></span></div>
+        <div class="muted">${pct.toFixed(0)}% raqam mil chuki. Baqi: Rs. ${fmt(d.pendingAmount)}. Har mahine ka hisab alag he, purana baqi naye mahine mein nahi judta.</div>
+        <p class="muted" style="margin:8px 0 0">Company guest ka rate: <b>Rs. ${fmt(d.rate)}</b> per guest, per din. <button class="btn ghost sm" onclick="navigate('guest')">Rate Badlein</button></p>
+      </div>
+      <div class="card"><h3>Company Guest ki Hazri &mdash; ${esc(monthLabel(d.month))}</h3>`;
+      if (!d.rows.length) {
+        h += '<div class="empty">Is mahine koi company guest ki entry nahi. Guest / Lunch page par date aur hazri likhein.</div>';
+      } else {
+        h += '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Guest</th><th class="num">Din</th><th class="num">Rate</th><th class="num">Raqam</th></tr></thead><tbody>';
+        d.rows.forEach(r => { h += `<tr><td>${esc(r.date)}</td><td>${esc(r.names) || '&mdash;'}</td><td class="num">${r.count}</td><td class="num">Rs. ${fmt(r.rate)}</td><td class="num">Rs. ${fmt(r.amount)}</td></tr>`; });
+        h += `<tr><td colspan="2"><b>Is mahine ka total</b></td><td class="num"><b>${d.totalDays}</b></td><td></td><td class="num"><b>Rs. ${fmt(d.totalAmount)}</b></td></tr></tbody></table></div>`;
+      }
+      h += '</div>';
+
+      const vRow = v => `<tr><td>${esc(dmy(v.voucherDate))}</td><td><b>${esc(v.claimant)}</b>${v.empNo ? '<div class="muted">Emp ' + esc(v.empNo) + '</div>' : ''}</td>
+        <td class="muted">${esc(dmy(v.from))} se ${esc(dmy(v.to))}</td><td class="num">Rs. ${fmt(v.amount)}</td>
+        <td class="num pos">Rs. ${fmt(v.received)}</td><td class="num ${v.pending > 0.5 ? 'neg' : ''}">Rs. ${fmt(v.pending)}</td>
+        <td>${v.pending <= 0.5 ? '<span class="badge ok">Mil gaya</span>' : (v.received > 0 ? '<span class="badge warn">Adha</span>' : '<span class="badge bad">Pending</span>')}</td>
+        <td class="act"><button class="btn ghost sm" onclick="run(this, () => viewVoucher('${esc(v.id)}'))">PDF</button>
+          ${v.canDelete ? `<button class="btn danger sm btn-write" onclick="run(this, () => delVoucher('${esc(v.id)}', ${v.received > 0}))">Delete</button>` : (v.received > 0 ? '<button class="btn ghost sm" disabled title="Raqam receive ho chuki. Pehle receive entry delete karein.">&#128274; Delete</button>' : '')}</td></tr>`;
+      const vHead = '<div class="table-wrap"><table><thead><tr><th>Voucher Date</th><th>Naam</th><th>Muddat</th><th class="num">Claim</th><th class="num">Mila</th><th class="num">Baqi</th><th>Halat</th><th></th></tr></thead><tbody>';
+      const cur = d.vouchers.filter(v => v.month === d.month);
+      const old = d.vouchers.filter(v => v.month !== d.month && v.pending > 0.5);
+      h += `<div class="card"><h3>Claim Vouchers &mdash; ${esc(monthLabel(d.month))}</h3>` + (cur.length ? vHead + cur.map(vRow).join('') + '</tbody></table></div>' : '<div class="empty">Is mahine ka abhi koi voucher nahi bana.</div>') + '</div>';
+      if (old.length) h += `<div class="card"><h3>Purane mahinon ke baqi vouchers</h3><p class="muted" style="margin:0 0 10px">Ye alag hisab hain, in ka baqi is mahine ke bill mein nahi judta.</p>${vHead}${old.map(vRow).join('')}</tbody></table></div></div>`;
+      body.innerHTML = h;
+
+      const open = d.vouchers.filter(v => v.pending > 0.5);
+      const sel = $('clVoucher'), keep = sel.value;
+      sel.innerHTML = open.length
+        ? open.map(v => `<option value="${esc(v.id)}" data-pending="${v.pending}">${esc(v.claimant)} &middot; ${esc(dmy(v.from))} se ${esc(dmy(v.to))} &middot; baqi Rs. ${fmt(v.pending)}</option>`).join('')
+        : '<option value="">Koi baqi voucher nahi (pehle voucher banayein)</option>';
+      if (keep && open.some(v => v.id === keep)) sel.value = keep;
+      if (!$('clAmount').value) voucherPicked();
+      const list = await authApi('listEntries', 'claim', '', { limit: 100 });
+      $('clList').innerHTML = entriesTable(list, 'claim');
+    } catch (e) { body.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  function voucherPicked() {
+    const o = $('clVoucher').selectedOptions[0];
+    $('clAmount').value = o && o.dataset.pending ? o.dataset.pending : '';
+  }
+
+  // Naam chunte hi uska Emp / Reg No. khud aa jata he (aap likh kar badal bhi sakte hain)
+  let clEmpFromAuto = true;
+  function clEmpAuto() {
+    if (!claimData || !claimData.claimant) return;
+    const n = $('clClaimant').value.trim().toLowerCase(); if (!n) return;
+    let emp = null;
+    const m = (claimData.claimant.list || []).find(x => x.name.trim().toLowerCase() === n);
+    if (m) emp = m.empNo; else if (n === claimData.claimant.me.trim().toLowerCase()) emp = claimData.claimant.myEmpNo;
+    if (emp !== null && (clEmpFromAuto || !$('clEmp').value)) { $('clEmp').value = emp || ''; clEmpFromAuto = true; }
+  }
+  $('clClaimant').addEventListener('input', clEmpAuto);
+  $('clClaimant').addEventListener('change', clEmpAuto);
+  $('clEmp').addEventListener('input', () => { clEmpFromAuto = false; });
+
+  async function makeVoucher() {
+    const data = { claimant: $('clClaimant').value, empNo: $('clEmp').value, from: $('clFrom').value, to: $('clTo').value, voucherDate: $('clVDate').value };
+    if (!data.claimant.trim()) throw new Error('Claim kis ke naam se banana he? Naam likhein.');
+    if (!data.from || !data.to) throw new Error('Shuru aur aakhri date chunein.');
+    const r = await authApi('createVoucher', data);
+    toast('Claim voucher ban gaya: Rs. ' + fmt(r.amount) + ' (' + r.days + ' din).');
+    loadClaimPage();
+    await openVoucher(r.voucher);
+  }
+
+  async function viewVoucher(id) {
+    const v = await authApi('getVoucher', id);
+    await openVoucher(v.data);
+  }
+
+  async function delVoucher(id, hasReceipts) {
+    const pin = await modal({ title: 'Voucher delete karein?', text: 'Ye claim voucher hat jayega (guest ki entries wesi hi rahengi).' + (hasReceipts ? ' Is par mili hui raqam ki receive entries bhi hat jayengi aur cash kam ho jayega.' : '') + ' Delete karne ke liye apna PIN likhein.', input: 'password', okLabel: 'Delete', danger: true });
+    if (!pin) return;
+    toast(await authApi('deleteVoucher', id, pin));
+    loadClaimPage();
+  }
+
+  async function saveClaim() {
+    const data = { date: $('clDate').value, amount: $('clAmount').value, voucherId: $('clVoucher').value, note: $('clNote').value };
+    if (!data.voucherId) throw new Error('Pehle voucher select karein.');
+    if (!data.date) throw new Error('Receive ki date select karein.');
+    if (!data.amount || Number(data.amount) <= 0) throw new Error('Mili hui raqam likhein.');
+    toast(await authApi('addClaim', data));
+    $('clAmount').value = ''; $('clNote').value = '';
+    loadClaimPage();
+  }
+
+  async function saveVoucherSet() {
+    toast(await authApi('saveVoucherSettings', { company: $('vsCompany').value, imprest: $('vsImprest').value, location: $('vsLocation').value, mess: $('vsMess').value }));
+  }
+
+  /* ----- voucher: PDF aur modal ----- */
+  function jpegToPdfBlob(bytes, w, h) {
+    const enc = t => new TextEncoder().encode(t);
+    const parts = [], off = [];
+    let pos = 0;
+    const push = b => { parts.push(b); pos += b.length; };
+    push(enc('%PDF-1.4\n'));
+    const obj = (n, body) => { off[n] = pos; push(enc(n + ' 0 obj\n' + body + '\nendobj\n')); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+    off[4] = pos;
+    push(enc('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'));
+    push(bytes);
+    push(enc('\nendstream\nendobj\n'));
+    const content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(5, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+    const xref = pos;
+    let x = 'xref\n0 6\n0000000000 65535 f \n';
+    for (let i = 1; i <= 5; i++) x += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+    push(enc(x + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF'));
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  async function buildVoucherFiles(snap, hand) {
+    const cv = await renderVoucherCanvas(snap, hand);
+    const jpg = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Image nahi ban saki.')), 'image/jpeg', 0.93));
+    const bytes = new Uint8Array(await jpg.arrayBuffer());
+    return { jpg: jpg, pdf: jpegToPdfBlob(bytes, cv.width, cv.height) };
+  }
+
+  async function openVoucher(snap) {
+    let hand = true;
+    try { hand = localStorage.getItem('v_hand') !== '0'; } catch (e) {}
+    const f = await buildVoucherFiles(snap, hand);
+    const safe = (snap.claimant + '_' + snap.date).replace(/[^A-Za-z0-9_-]+/g, '_');
+    setImgModal({
+      blob: f.jpg, pdfBlob: f.pdf, filename: 'Claim_Voucher_' + safe + '.jpg', pdfName: 'Claim_Voucher_' + safe + '.pdf',
+      title: 'Claim Voucher - ' + snap.claimant, sub: 'Total Rs. ' + fmt(snap.total) + '  |  Date: ' + dmy(snap.date),
+      caption: 'Petty Cash Voucher - ' + snap.claimant + ' - Rs ' + snap.total, text: '', wa: '',
+      noChat: true, noCopy: true, noImgShare: true, handOn: hand, snap: snap,
+      hint: 'PDF Download karke ya "PDF Kholein / Print" se print karein. Company ke peele (yellow) paper par print karne ke liye PDF safed (white) background par banti he. Prepared by, Verified, Approved aur Signature wali jagah khali rehti he.'
+    });
+  }
+
+  async function toggleHand() {
+    if (!curImg || !curImg.snap) return;
+    const h = $('imgHand').checked;
+    try { localStorage.setItem('v_hand', h ? '1' : '0'); } catch (e) {}
+    const f = await buildVoucherFiles(curImg.snap, h);
+    URL.revokeObjectURL(curImg.url);
+    curImg.blob = f.jpg; curImg.pdfBlob = f.pdf; curImg.url = URL.createObjectURL(f.jpg);
+    $('billImg').src = curImg.url;
+  }
+
+  /* ---- Android APK: file ko phone ke share menu se save/share karna ---- */
+  const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+  // APK mein bahar ke link (WhatsApp) phone ki app mein khulte hain
+  function openExt(url) { if (NATIVE) { window.location.href = url; } else { window.open(url, '_blank'); } }
+  async function nativeShare(blob, name, text) {
+    try {
+      const FS = Capacitor.registerPlugin('Filesystem'), SH = Capacitor.registerPlugin('Share');
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+      const w = await FS.writeFile({ path: name, data: data, directory: 'CACHE' });
+      await SH.share({ title: name, text: text || '', files: [w.uri], dialogTitle: 'Save / Share' });
+    } catch (e) {
+      if (/cancel/i.test(String(e && (e.message || e)))) return;
+      toast('File share nahi ho saki: ' + cleanErr(e), 'err');
+    }
+  }
+
+  function downloadPdf() {
+    if (!curImg || !curImg.pdfBlob) return;
+    if (NATIVE) { nativeShare(curImg.pdfBlob, curImg.pdfName, curImg.caption); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(curImg.pdfBlob); a.download = curImg.pdfName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+  }
+  async function sharePdf() {
+    if (!curImg || !curImg.pdfBlob) return;
+    if (NATIVE) { await nativeShare(curImg.pdfBlob, curImg.pdfName, curImg.caption); return; }
+    try {
+      const f = new File([curImg.pdfBlob], curImg.pdfName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: curImg.caption }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    downloadPdf();
+    toast('Is browser mein seedha share nahi ho sakta. PDF save kar di he, ab WhatsApp ya email mein attach karein.', 'err');
+  }
+  function openPdf() {
+    if (!curImg || !curImg.pdfBlob) return;
+    if (NATIVE) { nativeShare(curImg.pdfBlob, curImg.pdfName, curImg.caption); return; }
+    const u = URL.createObjectURL(curImg.pdfBlob);
+    const w = window.open(u, '_blank');
+    if (!w) { downloadPdf(); toast('PDF save ho gayi, usay khol kar print karein.'); }
+  }
+
+  /* ============ Cash ============ */
+  async function loadCashPage() {
+    const body = $('cashBody');
+    body.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const s = await authApi('getCashSummary', $('cashMonth').value);
+      const avail = s.cashIn + s.claimIn, used = s.spent + s.cashOut;
+      const pct = avail > 0 ? Math.min(100, used / avail * 100) : (used > 0 ? 100 : 0);
+      let h = `<div class="grid kpis">
+        <div class="kpi big-kpi ${s.remaining >= 0 ? '' : 'neg'}"><div class="lbl">Cash Bacha</div><div class="val">Rs. ${fmt(s.remaining)}</div></div>
+        <div class="kpi blue"><div class="lbl">Cash Mila</div><div class="val">Rs. ${fmt(s.cashIn)}</div></div>
+        <div class="kpi blue"><div class="lbl">Claim se Mila</div><div class="val">Rs. ${fmt(s.claimIn)}</div></div>
+        <div class="kpi warn"><div class="lbl">Kul Kharch Hua</div><div class="val">Rs. ${fmt(s.spent + s.cashOut)}</div></div>
+      </div>
+      <div class="card"><h3>Cash kitna istemal hua</h3>
+        <div class="progress"><span style="width:${pct}%;background:${pct > 90 ? '#dc2626' : '#0f766e'}"></span></div>
+        <div class="muted">Mile hue Rs. ${fmt(avail)} mein se Rs. ${fmt(used)} kharch (${pct.toFixed(0)}%). Bacha: Rs. ${fmt(s.remaining)}${s.remaining < 0 ? ' (cash kam parh gaya)' : ''}.</div>
+        <div class="grid two" style="margin-top:14px">
+          <div><b>${esc(monthLabel($('cashMonth').value))} ka hisab</b>
+            <div class="muted">Cash mila: Rs. ${fmt(s.month.cashIn)}</div>
+            <div class="muted">Kharcha + sabzi/fruit: Rs. ${fmt(s.month.spent)}</div>
+            <div class="muted">Cash wapas / kharch (manual): Rs. ${fmt(s.month.cashOut)}</div></div>
+          <div><b>Sab ab tak</b>
+            <div class="muted">Daily kharcha + sabzi/fruit kharid: Rs. ${fmt(s.spent)}</div>
+            <div class="muted">Cash wapas / kharch (manual): Rs. ${fmt(s.cashOut)}</div></div>
+        </div></div>`;
+      if (s.claimList && s.claimList.length) {
+        h += '<div class="card"><h3>Claim se aayi raqam (khud cash mein jama)</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Voucher</th><th class="num">Raqam</th></tr></thead><tbody>' +
+          s.claimList.map(c => `<tr><td>${esc(dmy(c.date))}</td><td>${esc(c.who || '-')}${c.note ? '<div class="muted">' + esc(c.note) + '</div>' : ''}</td><td class="num pos">+ Rs. ${fmt(c.amount)}</td></tr>`).join('') +
+          '</tbody></table></div><div class="muted" style="margin-top:8px">Ye raqam upar "Claim se Mila" mein pehle se shamil he. Galat ho to Recent Entries (Claim) se PIN dal kar delete karein.</div></div>';
+      }
+      body.innerHTML = h;
+      const list = await authApi('listEntries', 'cash', '', { limit: 100 });
+      $('cashList').innerHTML = entriesTable(list, 'cash');
+    } catch (e) { body.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  async function saveCash() {
+    const data = { date: $('cashDate').value, type: $('cashType').value, amount: $('cashAmount').value, note: $('cashNote').value };
+    if (!data.date) throw new Error('Date select karein.');
+    if (!data.amount || Number(data.amount) <= 0) throw new Error('Raqam likhein.');
+    toast(await authApi('addCash', data));
+    $('cashAmount').value = ''; $('cashNote').value = '';
+    loadCashPage();
+  }
+
+  /* ============ Logo ============ */
+  const DEFAULT_LOGO = 'data:image/png;base64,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';
+  let logoImg = null;
+  function setLogoImg(src) {
+    if (!src) { logoImg = null; return; }
+    const i = new Image(); i.onload = () => { logoImg = i; }; i.src = src;
+  }
+  function applyLogo() {
+    const src = state.logo || DEFAULT_LOGO;
+    setLogoImg(src);
+    ['loginIcon', 'sideIcon'].forEach(id => {
+      const el = $(id);
+      el.classList.add('has-logo'); el.innerHTML = '<img alt="Logo" src="' + src + '">';
+    });
+    const p = $('logoPrev');
+    if (p) { p.src = src; p.style.display = 'block'; }
+  }
+  async function uploadLogo() {
+    const f = $('logoFile').files[0];
+    if (!f) return;
+    const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('File nahi padhi ja saki.')); r.readAsDataURL(f); });
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Ye image file nahi lagti (PNG ya JPG chunein).')); i.src = url; });
+    let out = '';
+    const tries = [[220, 'image/png'], [160, 'image/png'], [160, 'image/jpeg', 0.85], [120, 'image/jpeg', 0.7]];
+    for (let k = 0; k < tries.length && !out; k++) {
+      const mx = tries[k][0], type = tries[k][1], q = tries[k][2];
+      const sc = Math.min(1, mx / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * sc)); cv.height = Math.max(1, Math.round(img.height * sc));
+      const x = cv.getContext('2d');
+      if (type === 'image/jpeg') { x.fillStyle = '#ffffff'; x.fillRect(0, 0, cv.width, cv.height); }
+      x.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL(type, q);
+      if (d.length <= 44000) out = d;
+    }
+    if (!out) throw new Error('Logo bohat bara he, koi chhota image chunein.');
+    toast(await authApi('setLogo', out));
+    state.logo = out; applyLogo(); $('logoFile').value = '';
+  }
+  async function removeLogo() {
+    toast(await authApi('setLogo', ''));
+    state.logo = ''; applyLogo();
+    toast('Ab PPL ka asli logo dobara lag gaya.');
+  }
+
+  /* ============ Expense ============ */
+  async function saveExpense() {
+    const data = { date: $('expDate').value, category: $('expCat').value, item: $('expItem').value, amount: $('expAmount').value };
+    if (!data.date) throw new Error('Date select karein.');
+    if (!data.amount) throw new Error('Amount likhein.');
+    toast(await authApi('addExpense', data));
+    $('expItem').value = ''; $('expAmount').value = '';
+    loadMini('expense', 'miniExpense');
+  }
+
+  /* ============ Guest ============ */
+  async function saveGuestLunch() {
+    const data = { date: $('glDate').value, toDate: $('glTo').value, category: $('glCat').value, ref: $('glRef').value, count: $('glCount').value };
+    if (!data.date) throw new Error('Date select karein.');
+    toast(await authApi('addGuestOrLunch', data));
+    $('glRef').value = ''; $('glTo').value = '';
+    loadMini('guest', 'miniGuest');
+  }
+
+  /* ============ Attendance ============ */
+  async function loadAttendance() {
+    const box = $('bulkAttendanceContainer');
+    const date = $('attDate').value;
+    $('attNotice').innerHTML = ''; $('attSaveBtn').disabled = false;
+    box.innerHTML = '<div class="empty">Members load ho rahe hain...</div>';
+    try {
+      const [members, saved, setg] = await Promise.all([authApi('getMembersList'), authApi('getAttendanceForDate', date), authApi('getSettings')]);
+      const rateNow = setg.guestRate;
+      const perm = members.filter(m => m.type === 'Permanent');
+      const temps = members.filter(m => m.type === 'Temporary');
+      if (!perm.length && !temps.length) {
+        box.innerHTML = '<div class="notice warn">Koi Permanent Member nahi mila. Pehle "Members" page par add karein.</div>';
+        return;
+      }
+      let h = '<div class="table-wrap"><table class="att-table"><thead><tr><th>Member</th><th>Attendance</th><th>Company Paid (-)</th></tr></thead><tbody>';
+      perm.forEach(m => {
+        const s = saved.rows[m.id] || { present: 1, comp: 0 };
+        h += `<tr class="att-row" data-id="${esc(m.id)}" data-name="${encodeURIComponent(m.name)}">
+          <td><b>${esc(m.name)}</b> ${m.empNo ? '<span class="muted">(' + esc(m.empNo) + ')</span>' : ''}</td>
+          <td><select class="att-present"><option value="1" ${s.present === 1 ? 'selected' : ''}>Present (1)</option><option value="0" ${s.present === 0 ? 'selected' : ''}>Absent (0)</option></select></td>
+          <td><select class="att-comp"><option value="0" ${s.comp === 0 ? 'selected' : ''}>No (0)</option><option value="1" ${s.comp === 1 ? 'selected' : ''}>Yes - Minus (1)</option></select></td></tr>`;
+      });
+      if (temps.length) {
+        h += '<tr><td colspan="3" style="background:#fff7ed;color:#9a3412;font-weight:600">Temporary Guests: present lagate hi un ka company guest claim ban jata he (har din Rs. ' + fmt(rateNow) + ')</td></tr>';
+        temps.forEach(m => {
+          const s = saved.rows[m.id] || { present: 0, comp: 0 };
+          h += `<tr class="att-row" data-temp="1" data-id="${esc(m.id)}" data-name="${encodeURIComponent(m.name)}">
+            <td><b>${esc(m.name)}</b> <span class="badge warn">Guest</span>${m.designation ? '<div class="muted">' + esc(m.designation) + '</div>' : ''}</td>
+            <td><select class="att-present"><option value="1" ${s.present === 1 ? 'selected' : ''}>Present (1)</option><option value="0" ${s.present === 0 ? 'selected' : ''}>Absent (0)</option></select></td>
+            <td><span class="muted">&mdash;</span><select class="att-comp hidden"><option value="0" selected>0</option></select></td></tr>`;
+        });
+      }
+      box.innerHTML = h + '</tbody></table></div>';
+      if (saved.exists) {
+        $('attNotice').innerHTML = '<div class="notice info">Is date ki attendance pehle se save he. Tabdeeli karke dobara save karein.</div>';
+      }
+    } catch (e) { box.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+  const setAllPresent = v => document.querySelectorAll('.att-row:not([data-temp]) .att-present').forEach(s => s.value = v);
+  const resetAllCompanyPaid = () => document.querySelectorAll('.att-row:not([data-temp]) .att-comp').forEach(s => s.value = '0');
+
+  async function saveBulkAttendance() {
+    const date = $('attDate').value;
+    if (!date) throw new Error('Attendance date select karein.');
+    const rows = document.querySelectorAll('#bulkAttendanceContainer .att-row');
+    if (!rows.length) throw new Error('Save karne ke liye permanent members nahi hain.');
+    const records = [];
+    rows.forEach(r => records.push({
+      memberId: r.dataset.id, memberName: decodeURIComponent(r.dataset.name),
+      present: r.querySelector('.att-present').value, companyPaid: r.querySelector('.att-comp').value
+    }));
+    toast(await authApi('saveBulkAttendance', { date: date, records: records }));
+    loadAttendance();
+  }
+
+  /* ============ Sabzi / Fruit Items ============ */
+  let itemsCache = [];
+
+  function findCachedItem(name) {
+    const n = String(name || '').trim().toLowerCase();
+    return itemsCache.find(i => i.name.toLowerCase() === n);
+  }
+
+  // Purana naam likhte hi category aur unit khud aa jati he
+  function onItemPick() {
+    const it = findCachedItem($('itName').value);
+    const cat = $('itCat'), unit = $('itUnit');
+    if (it) {
+      cat.value = it.category; cat.disabled = true;
+      unit.value = it.unit;
+    } else {
+      cat.disabled = false;
+    }
+    updateRatePreview();
+  }
+
+  function updateRatePreview() {
+    const q = Number($('itQty').value), a = Number($('itAmount').value);
+    let u = $('itUnit').value, qty = q;
+    if (u === 'g') { qty = q / 1000; u = 'kg'; }
+    $('itRate').textContent = (q > 0 && a > 0) ? `Rate: Rs. ${(a / qty).toFixed(2)} per ${u}` : '';
+  }
+
+  function onConsumeItemPick() {
+    const it = findCachedItem($('coItem').value);
+    if (it) $('coUnit').value = it.unit;
+  }
+
+  async function loadItemsList() {
+    itemsCache = await authApi('getItems');
+    $('itemList').innerHTML = itemsCache.map(i => `<option value="${esc(i.name)}"></option>`).join('');
+    const sel = $('coItem'), keep = sel.value;
+    sel.innerHTML = itemsCache.length
+      ? itemsCache.map(i => `<option value="${esc(i.name)}">${esc(i.name)} (${esc(i.unit)})</option>`).join('')
+      : '<option value="">Pehle kharid darj karein</option>';
+    if (keep && findCachedItem(keep)) sel.value = keep;
+    onConsumeItemPick();
+  }
+
+  async function loadItemsPage() {
+    loadMini('purchase', 'miniPurchase');
+    loadMini('consumption', 'miniConsumption');
+    try { await loadItemsList(); } catch (e) { toast(cleanErr(e), 'err'); }
+    loadItemSummary();
+  }
+
+  async function savePurchase() {
+    const data = { date: $('itDate').value, name: $('itName').value, category: $('itCat').value,
+                   qty: $('itQty').value, unit: $('itUnit').value, amount: $('itAmount').value };
+    if (!data.date) throw new Error('Date select karein.');
+    if (!data.name.trim()) throw new Error('Item ka naam likhein.');
+    if (!data.qty || Number(data.qty) <= 0) throw new Error('Miqdar likhein.');
+    if (!data.amount || Number(data.amount) <= 0) throw new Error('Qeemat likhein.');
+    toast(await authApi('addItemPurchase', data));
+    $('itName').value = ''; $('itQty').value = ''; $('itAmount').value = ''; $('itRate').textContent = '';
+    $('itCat').disabled = false;
+    loadItemsPage();
+  }
+
+  async function saveConsumption() {
+    const data = { date: $('coDate').value, name: $('coItem').value, qty: $('coQty').value, unit: $('coUnit').value };
+    if (!data.name) throw new Error('Pehle item chunein.');
+    if (!data.qty || Number(data.qty) <= 0) throw new Error('Kitna istemal hua, wo likhein.');
+    toast(await authApi('addItemConsumption', data));
+    $('coQty').value = '';
+    loadItemsPage();
+  }
+
+  async function loadItemSummary() {
+    const el = $('itSummary');
+    el.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const r = await authApi('getItemSummary', $('itMonth').value);
+      if (!r.rows.length) { el.innerHTML = '<div class="empty">Is mahine mein koi item nahi.</div>'; return; }
+      let h = '<div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th class="num">Kul Kharid</th><th class="num">Kul Qeemat</th><th class="num">Average Rate</th><th class="num">Consumed</th><th class="num">Istemal ki Qeemat</th><th class="num">Stock Bacha</th></tr></thead><tbody>';
+      r.rows.forEach(x => {
+        h += `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.category)}</td>
+          <td class="num">${fmt(x.qty)} ${esc(x.unit)}</td><td class="num">Rs. ${fmt(x.amount)}</td>
+          <td class="num">Rs. ${fmt(x.avgRate)}/${esc(x.unit)}</td>
+          <td class="num">${x.noConsumption ? '<span class="muted">darj nahi</span>' : fmt(x.consumed) + ' ' + esc(x.unit)}</td>
+          <td class="num">Rs. ${fmt(x.consumedCost)}</td>
+          <td class="num ${x.stock < 0 ? 'neg' : ''}">${fmt(x.stock)} ${esc(x.unit)}</td></tr>`;
+      });
+      h += '</tbody></table></div>';
+      const units = Object.keys(r.totalsByUnit).map(u => `${fmt(r.totalsByUnit[u])} ${u}`).join(' + ') || '0';
+      h += `<div class="grid kpis" style="margin:14px 0 0">
+        <div class="kpi"><div class="lbl">Kul Wazan / Miqdar</div><div class="val" style="font-size:18px">${esc(units)}</div></div>
+        <div class="kpi blue"><div class="lbl">Kul Qeemat (Kharid)</div><div class="val">Rs. ${fmt(r.totalAmount)}</div></div>
+        <div class="kpi warn"><div class="lbl">Istemal ki Qeemat</div><div class="val">Rs. ${fmt(r.totalConsumedCost)}</div></div>
+      </div>`;
+      el.innerHTML = h;
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  /* ============ Members ============ */
+  async function loadMembersPage() {
+    loadMini('advance', 'miniAdvance');
+    try {
+      const members = await authApi('getMembersList');
+      const sel = $('advMemberSelect'); sel.innerHTML = '';
+      members.filter(m => m.type !== 'Temporary').forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.id; o.text = `${m.name}${m.empNo ? ' (' + m.empNo + ')' : ''} - Balance: Rs. ${m.advance}`;
+        sel.appendChild(o);
+      });
+      if (!members.length) {
+        $('memList').innerHTML = '<div class="empty">Abhi koi member nahi.</div>';
+      } else {
+        let lh = '<div class="table-wrap"><table><thead><tr><th>Member</th><th>Type</th><th class="num">Balance</th><th>Phone</th><th>Emp / Reg No.</th><th>Designation</th><th></th></tr></thead><tbody>';
+        members.forEach(m => {
+          lh += `<tr><td><b>${esc(m.name)}</b>${m.empNo ? '<div class="muted">' + (m.type === 'Temporary' ? 'Guest No. ' : 'Emp ') + esc(m.empNo) + '</div>' : ''}</td>
+            <td>${m.type === 'Permanent' ? 'Permanent' : m.type === 'Temporary' ? '<span class="badge warn">Temporary Guest</span>' : 'Lunch Only'}</td>
+            <td class="num">${m.type === 'Temporary' ? '<span class="muted">&mdash;</span>' : 'Rs. ' + fmt(m.advance)}</td>
+            <td><input type="tel" id="ph-${esc(m.id)}" value="${esc(m.phone)}" placeholder="03001234567" style="min-width:150px"></td>
+            <td><input type="text" id="em-${esc(m.id)}" value="${esc(m.empNo)}" placeholder="e.g. 2950" maxlength="20" style="min-width:90px;width:110px"></td>
+            <td>${m.type === 'Temporary' ? `<input type="text" id="ds-${esc(m.id)}" value="${esc(m.designation)}" placeholder="Designation" maxlength="40" style="min-width:120px">` : '<span class="muted">&mdash;</span>'}</td>
+            <td class="act"><button class="btn ghost sm btn-write" data-act="phone" data-id="${esc(m.id)}">Save</button></td></tr>`;
+        });
+        $('memList').innerHTML = lh + '</tbody></table></div>';
+      }
+      const s = await authApi('getSettings');
+      $('setLunchRate').value = s.lunchRate; $('setGuestRate').value = s.guestRate;
+    } catch (e) { toast(cleanErr(e), 'err'); }
+  }
+
+  async function saveAdditionalAdvance() {
+    const data = { date: $('advDate').value, memberId: $('advMemberSelect').value, amount: $('advAddAmount').value, note: $('advNote').value };
+    if (!data.memberId) throw new Error('Pehle member select karein.');
+    if (!data.amount || Number(data.amount) <= 0) throw new Error('Advance raqam likhein.');
+    toast(await authApi('addAdditionalAdvance', data));
+    $('advAddAmount').value = ''; $('advNote').value = '';
+    loadMembersPage();
+  }
+
+  function memTypeChanged() {
+    const t = $('memType').value === 'Temporary';
+    $('memAdvRow').classList.toggle('hidden', t);
+    $('memDesigRow').classList.toggle('hidden', !t);
+    $('memEmpLbl').textContent = t ? 'Guest ka number (sirf app mein nazar aaega, claim voucher mein print nahi hoga, optional)' : 'Employee / Register No. (claim voucher mein khud aayega, optional)';
+  }
+
+  async function saveMember() {
+    const data = { name: $('memName').value, type: $('memType').value, advance: $('memAdvance').value, phone: $('memPhone').value, empNo: $('memEmp').value, designation: $('memDesig').value };
+    if (!data.name.trim()) throw new Error('Member ka naam likhein.');
+    toast(await authApi('addMember', data));
+    $('memName').value = ''; $('memAdvance').value = '0'; $('memPhone').value = ''; $('memEmp').value = ''; $('memDesig').value = '';
+    loadMembersPage();
+  }
+
+  async function saveRates() {
+    toast(await authApi('saveSettings', { lunchRate: $('setLunchRate').value, guestRate: $('setGuestRate').value }));
+  }
+
+  /* ============ Signup ============ */
+  function showSignup(on) {
+    $('loginForm').classList.toggle('hidden', on);
+    $('signupForm').classList.toggle('hidden', !on);
+  }
+  async function doSignup() {
+    const name = $('suName').value.trim(), p1 = $('suPin').value, p2 = $('suPin2').value;
+    if (!name) throw new Error('Naam likhein.');
+    if (p1 !== p2) throw new Error('Dono PIN aik jaise nahi hain.');
+    toast(await api('requestSignup', name, p1));
+    $('suName').value = ''; $('suPin').value = ''; $('suPin2').value = '';
+    showSignup(false);
+  }
+  async function loadRequests() {
+    const el = $('reqList');
+    try {
+      const list = await authApi('listSignupRequests');
+      if (!list.length) { el.innerHTML = '<div class="empty">Koi nayi request nahi.</div>'; return; }
+      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>PIN</th><th>Kab</th><th></th></tr></thead><tbody>';
+      list.forEach(r => {
+        h += `<tr><td><b>${esc(r.name)}</b></td><td><code>${esc(r.pin)}</code></td><td class="muted">${esc(r.at)}</td>
+          <td class="act"><button class="btn sm" onclick="run(this, () => decideReq('${esc(r.id)}', true))">Approve</button>
+          <button class="btn danger sm" onclick="run(this, () => decideReq('${esc(r.id)}', false))">Reject</button></td></tr>`;
+      });
+      el.innerHTML = h + '</tbody></table></div>';
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+  async function decideReq(id, approve) {
+    toast(await authApi('decideSignup', { id: id, approve: approve }));
+    loadRequests(); loadUsersPage(); if (state.role === 'Admin') loadViewOptions();
+  }
+
+  /* ============ Users ============ */
+  async function loadUsersPage() {
+    loadPartner();
+    if (state.role !== 'Admin') return;
+    loadOverview();
+    loadRequests();
+    loadAudit();
+    const el = $('userList');
+    try {
+      const users = await authApi('listUsers');
+      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Role</th><th>PIN</th><th>Halat</th><th></th></tr></thead><tbody>';
+      users.forEach(u => {
+        h += `<tr><td><b>${esc(u.name)}</b></td>
+          <td>${u.role === 'Admin' ? '<span class="badge admin">Admin</span>' : 'User'}</td>
+          <td>${u.pin ? '<code>' + esc(u.pin) + '</code>' : '<span class="muted" title="Is user ne abhi PIN nahi badla. PIN Reset ya user ke badalne par nazar aayega.">&mdash;</span>'}</td>
+          <td>${u.active ? '<span class="badge ok">Active</span>' : '<span class="badge bad">Band</span>'}</td>
+          <td class="act">
+            <button class="btn ghost sm" data-act="pin" data-name="${esc(u.name)}">PIN Reset</button>
+            ${u.name === state.name ? '' : `<button class="btn ghost sm" data-act="rename" data-name="${esc(u.name)}">Naam Badlein</button>`}
+            ${u.name === state.name ? '' : `<button class="btn ${u.active ? 'danger' : ''} sm" data-act="toggle" data-name="${esc(u.name)}" data-active="${u.active ? 1 : 0}">${u.active ? 'Band Karein' : 'Chalu Karein'}</button>`}
+            ${u.name === state.name || u.role === 'Admin' ? '' : `<button class="btn danger sm" data-act="deluser" data-name="${esc(u.name)}">Delete</button>`}
+          </td></tr>`;
+      });
+      el.innerHTML = h + '</tbody></table></div>';
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-act]');
+    if (!b) return;
+    const name = b.dataset.name;
+    try {
+      if (b.dataset.act === 'pin') {
+        const pin = await modal({ title: name + ' ka naya PIN', text: '4 se 8 digits likhein.', input: 'password', okLabel: 'PIN Badlein' });
+        if (pin === null) return;
+        toast(await authApi('resetUserPin', { name: name, pin: pin }));
+      } else if (b.dataset.act === 'view') {
+        await switchView(name);
+        navigate('dashboard');
+      } else if (b.dataset.act === 'partner-yes' || b.dataset.act === 'partner-no') {
+        const yes = b.dataset.act === 'partner-yes';
+        toast(await authApi('respondPartner', { id: b.dataset.id, accept: yes }));
+        if (yes) await partnerChanged(); else loadPartner();
+      } else if (b.dataset.act === 'partner-end') {
+        const ok = await modal({ title: 'Partnership khatam karein?', text: 'Mess ka data owner ke paas rahega. Dono apne apne alag data par wapis aa jayenge.', okLabel: 'Haan, Khatam', danger: true });
+        if (!ok) return;
+        toast(await authApi('endPartner', { id: b.dataset.id }));
+        await partnerChanged();
+      } else if (b.dataset.act === 'phone') {
+        toast(await authApi('updateMemberPhone', { memberId: b.dataset.id, phone: $('ph-' + b.dataset.id).value, empNo: $('em-' + b.dataset.id).value, designation: $('ds-' + b.dataset.id) ? $('ds-' + b.dataset.id).value : undefined }));
+      } else if (b.dataset.act === 'rename') {
+        const nn = await modal({ title: name + ' ka naam badlein', text: 'Naya login naam likhein. User ka data wesa hi rahega, bas unhein naye naam se login karna hoga.', input: 'text', value: name, okLabel: 'Naam Badlein' });
+        if (nn === null || !String(nn).trim()) return;
+        toast(await authApi('renameUser', { name: name, newName: String(nn).trim() }));
+        loadUsersPage(); loadOverview(); loadViewOptions();
+      } else if (b.dataset.act === 'deluser') {
+        const ok = await modal({ title: name + ' ko delete karein?', text: 'Is user ka account aur uska poora data (members, entries, bills, claims) hamesha ke liye hat jayega. Ye wapis nahi ho sakta.', okLabel: 'Haan, Delete', danger: true });
+        if (!ok) return;
+        toast(await authApi('deleteUser', { name: name }));
+        loadUsersPage(); loadOverview();
+      } else if (b.dataset.act === 'toggle') {
+        const makeActive = b.dataset.active !== '1';
+        toast(await authApi('setUserActive', { name: name, active: makeActive }));
+        loadUsersPage();
+      }
+    } catch (e) { toast(cleanErr(e), 'err'); }
+  });
+
+  async function createUser() {
+    const data = { name: $('newUserName').value, pin: $('newUserPin').value };
+    toast(await authApi('addUser', data));
+    $('newUserName').value = ''; $('newUserPin').value = '';
+    loadUsersPage();
+  }
+
+  /* ============ Dusra Secretary (Partner) ============ */
+  async function loadPartner() {
+    const box = $('partnerBody');
+    try {
+      const s = await authApi('getPartnerStatus');
+      let h = '';
+      if (s.shared) {
+        const other = s.shared.iAmOwner ? s.shared.partner : s.shared.owner;
+        h += `<div class="sb info" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:10px">
+          <span>Aap aur <b>${esc(other)}</b> milkar mess chala rahe hain (${s.shared.iAmOwner ? 'aap Owner hain' : 'mess ' + esc(s.shared.owner) + ' ka he'}).</span>
+          <button class="btn danger sm" data-act="partner-end" data-id="${esc(s.shared.id)}">Partnership Khatam Karein</button></div>`;
+        if (!s.shared.iAmOwner) h += '<p class="muted" style="margin:10px 0 0">Aap ka apna purana data safe he, partnership khatam hone par wapis nazar aaega.</p>';
+      } else {
+        s.incoming.forEach(r => {
+          h += `<div class="sb warn" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:10px;margin-bottom:8px">
+            <span><b>${esc(r.from)}</b> aap ko apne mess ka dusra secretary banana chahte hain. Accept karne par dono ka data aik ho jaega (aap ka apna data tab tak chhup jaega).</span>
+            <span><button class="btn sm" data-act="partner-yes" data-id="${esc(r.id)}">Accept</button>
+            <button class="btn ghost sm" data-act="partner-no" data-id="${esc(r.id)}">Reject</button></span></div>`;
+        });
+        if (s.outgoing) {
+          h += `<div class="sb info" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:10px">
+            <span><b>${esc(s.outgoing.to)}</b> ke jawab ka intezar he.</span>
+            <button class="btn ghost sm" data-act="partner-end" data-id="${esc(s.outgoing.id)}">Request Wapas Lein</button></div>`;
+        }
+        if (s.canInvite && !s.incoming.length) {
+          h += `<div class="row"><div><label>Dusre secretary ka user naam</label><input type="text" id="partnerName" placeholder="Unka login naam"></div></div>
+            <button class="btn" style="margin-top:12px" onclick="run(this, sendPartnerRequest)">Request Bhejein</button>`;
+        }
+      }
+      box.innerHTML = h || '<div class="empty">Koi request nahi.</div>';
+    } catch (e) { box.innerHTML = '<div class="empty">' + esc(cleanErr(e)) + '</div>'; }
+  }
+  async function sendPartnerRequest() {
+    const n = $('partnerName').value.trim();
+    if (!n) throw new Error('Dusre secretary ka user naam likhein.');
+    toast(await authApi('requestPartner', { name: n }));
+    loadPartner();
+  }
+  async function partnerChanged() {
+    const s = await api('getSession', state.token);
+    await startApp(s); navigate('users');
+  }
+
+  async function changePin() {
+    toast(await authApi('changeMyPin', { oldPin: $('oldPin').value, newPin: $('newPin').value }));
+    $('oldPin').value = ''; $('newPin').value = '';
+  }
+
+  /* ============ Monthly Bill ============ */
+  async function loadBill() {
+    const m = $('billMonth').value;
+    if (!m) throw new Error('Mahina select karein.');
+    $('waSlipBox').classList.add('hidden');
+    $('smsBox').classList.add('hidden');
+    $('waListBox').classList.add('hidden');
+    const res = await authApi('generateMonthlyBill', m);
+    currentBillReport = res;
+
+    let h = '';
+    if (res.carried) h += '<div class="notice info">Is mahine ka balance carry-forward ho chuka he. Bill saved opening advance se dikhaya ja raha he.</div>';
+    if (res.warning) h += `<div class="notice warn">${esc(res.warning)}</div>`;
+    const isCons = res.mode === 'consumption';
+    h += `<div class="card" style="margin-bottom:14px">
+        <label style="margin-top:0">Sabzi / Fruit ka hisab kaise ho?</label>
+        ${(!state.readOnly && !res.carried)
+          ? `<select onchange="run(this, () => changeMode(this.value))">
+               <option value="purchase" ${isCons ? '' : 'selected'}>Kharid ke mutabiq (jo kharida wo sab is mahine mein)</option>
+               <option value="consumption" ${isCons ? 'selected' : ''}>Consumption ke mutabiq (sirf jo istemal hua)</option>
+             </select>`
+          : `<b>${isCons ? 'Consumption ke mutabiq' : 'Kharid ke mutabiq'}</b>`}
+        <div class="muted" style="margin-top:6px">${isCons
+          ? 'Sirf istemal hui miqdar ki qeemat (average rate se) judti he. Bacha hua stock agle mahine ke liye rehta he.'
+          : 'Is mahine ki poori kharid ki qeemat judti he, chahe kuch stock bach jaye.'}</div>
+      </div>`;
+    h += `<div class="summary">
+        <div>Dosra kharcha (Daily Kharcha entries): <b>Rs. ${fmt(res.otherExpense)}</b></div>
+        <div>Sabzi / Fruit ${isCons ? 'istemal ki qeemat' : 'kharid'}: <b>Rs. ${fmt(isCons ? res.itemConsumedCost : res.itemPurchaseTotal)}</b>
+          <span class="muted">${isCons ? '(kharid Rs. ' + fmt(res.itemPurchaseTotal) + ' thi)' : '(consumption ke hisab se Rs. ' + fmt(res.itemConsumedCost) + ' hoti)'}</span></div>
+        <div>Total Mess Kharcha: <b>Rs. ${fmt(res.totalExpense)}</b></div>
+        <div>Minus Company Guest Claim (3-Time): <b>- Rs. ${fmt(res.companyGuestClaim)}</b></div>
+        ${res.companyGuestClaim > 0 ? `<div class="muted" style="margin:-2px 0 4px 14px">${res.tempGuestDays ? 'Temporary guests: ' + res.tempGuestDays + ' din (Rs. ' + fmt(res.tempGuestAmount) + '). ' : ''}Claim mein se mila Rs. ${fmt(res.claimReceived)} (cash mein jama), baqi Rs. ${fmt(res.claimPending)}. Dono kharche se minus hain.</div>` : ''}
+        <div>Minus Lunch Members Income: <b>- Rs. ${fmt(res.lunchMemberIncome)}</b></div>
+        <hr style="border:0;border-top:1px solid #99f6e4">
+        <div>Net Kharcha (Permanent Members): <b>Rs. ${fmt(res.netMessExpense)}</b></div>
+        <div>Total Net Chargeable Days: <b>${res.totalChargeableDays} din</b></div>
+        <div>Per Day Mess Rate: <span class="big">Rs. ${esc(res.perDayRate)} / day</span></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th class="num">Present</th><th class="num">Comp (-)</th><th class="num">Net Din</th><th class="num">Total Bill</th><th class="num">Advance</th><th class="num">Balance</th><th></th></tr></thead><tbody>`;
+    res.bills.forEach((b, i) => {
+      h += `<tr><td><b>${esc(b.name)}</b></td><td class="num">${b.presentDays}</td><td class="num">${b.companyDays}</td><td class="num"><b>${b.netDays}</b></td>
+        <td class="num">Rs. ${fmt(b.billAmount)}</td><td class="num">Rs. ${fmt(b.advance)}</td>
+        <td class="num ${b.balance >= 0 ? 'pos' : 'neg'}">${b.balance >= 0 ? '+' : ''}${fmt(b.balance)}</td>
+        <td class="act"><button class="btn wa sm" onclick="run(this, () => showBillImage(${i}))">Image</button>
+          <button class="btn ghost sm" onclick="showMemberSlip(${i})">Text Slip</button>
+          ${b.phone ? `<a class="btn ghost sm" href="${esc(smsHref(b.phone, smsText(res, b)))}" target="_top">SMS</a>` : '<span class="muted">No phone</span>'}</td></tr>`;
+    });
+    h += `</tbody></table></div>
+      <div class="btn-row">
+        <button class="btn wa" onclick="showWaList()">Sab Members ko WhatsApp (Image)</button>
+        <button class="btn btn-write" onclick="run(this, () => saveBillToSheet('${esc(res.month)}'))">Bill Summary Sheet Mein Save Karein</button>
+        <button class="btn ghost" onclick="showGroupSlip()">Group WhatsApp Summary (Text)</button>
+        <button class="btn blue" onclick="showSmsList()">Sab Members ko SMS</button>
+        <button class="btn blue btn-write" onclick="run(this, () => doCarryForward('${esc(res.month)}'))">Agle Mahine Carry-Forward</button>
+      </div>`;
+    $('billOutput').innerHTML = h;
+  }
+
+  async function changeMode(mode) {
+    toast(await authApi('setCostMode', $('billMonth').value, mode));
+    await loadBill();
+  }
+
+  // SMS ke liye saada text (emoji nahi), taake SMS chhota rahe
+  function smsText(r, b) {
+    const st = b.balance >= 0 ? 'Bacha hua: Rs ' + b.balance : 'Baqaya (Due): Rs ' + Math.abs(b.balance);
+    return 'MESS BILL ' + r.month + '\n' + b.name + '\n' +
+      'Present: ' + b.presentDays + ' din, Company paid: ' + b.companyDays + ', Net: ' + b.netDays + ' din\n' +
+      'Per day rate: Rs ' + r.perDayRate + '\n' +
+      'Total bill: Rs ' + b.billAmount + '\n' +
+      'Jama (Advance): Rs ' + b.advance + '\n' + st;
+  }
+  function smsHref(phone, text) {
+    return 'sms:' + String(phone || '').replace(/[^\d+]/g, '') + '?&body=' + encodeURIComponent(text);
+  }
+
+  function showSmsList() {
+    if (!currentBillReport) return;
+    const r = currentBillReport;
+    let h = '<div class="table-wrap"><table><tbody>';
+    r.bills.forEach(b => {
+      h += `<tr><td><b>${esc(b.name)}</b><div class="muted">${b.phone ? esc(b.phone) : 'Phone number nahi'}</div></td>
+        <td class="num">${b.balance >= 0 ? '<span class="pos">+' + fmt(b.balance) + '</span>' : '<span class="neg">' + fmt(b.balance) + '</span>'}</td>
+        <td class="act">${b.phone
+          ? `<a class="btn wa sm" href="${esc(smsHref(b.phone, smsText(r, b)))}" target="_top">SMS Bhejein</a>`
+          : '<span class="lock">Members page par number likhein</span>'}</td></tr>`;
+    });
+    $('smsBody').innerHTML = h + '</tbody></table></div>';
+    const box = $('smsBox'); box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  /* ============ Admin: sab users ka khulasa ============ */
+  async function loadOverview() {
+    const el = $('ovBody');
+    el.innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const list = await authApi('adminOverview', $('ovMonth').value);
+      let h = '<div class="table-wrap"><table><thead><tr><th>User</th><th class="num">Permanent Members</th><th class="num">Kul Kharcha</th><th class="num">Net Kharcha</th><th class="num">Net Din</th><th class="num">Per Day Rate</th><th class="num">Due Members</th><th></th></tr></thead><tbody>';
+      list.forEach(u => {
+        h += `<tr><td><b>${esc(u.name)}</b> ${u.role === 'Admin' ? '<span class="badge admin">Admin</span>' : ''}${u.active ? '' : ' <span class="badge bad">Band</span>'}</td>
+          <td class="num">${u.permMembers}</td><td class="num">Rs. ${fmt(u.totalExpense)}</td><td class="num">Rs. ${fmt(u.netMessExpense)}</td>
+          <td class="num">${fmt(u.totalChargeableDays)}</td><td class="num">Rs. ${esc(u.perDayRate)}</td>
+          <td class="num ${u.dueCount ? 'neg' : ''}">${u.dueCount}</td>
+          <td class="act">${u.name === state.name ? '<span class="muted">Aap ka apna</span>' : `<button class="btn ghost sm" data-act="view" data-name="${esc(u.name)}">Data Dekhein</button>`}</td></tr>`;
+      });
+      el.innerHTML = h + '</tbody></table></div>';
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+
+  /* ============ WhatsApp bill image (screenshot jaisi picture) ============ */
+  const DEFAULT_CC = '92'; // Pakistan: 0300... ko 92300... banata he
+  const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const IMG_FONT = 'Arial, Helvetica, sans-serif';
+  let curImg = null;
+
+  function waNumber(phone) {
+    let d = String(phone || '').replace(/[^\d]/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    else if (d.charAt(0) === '0') d = DEFAULT_CC + d.slice(1);
+    return d;
+  }
+  function monthLabel(m) {
+    const p = String(m).split('-');
+    return (MONTH_NAMES[Number(p[1]) - 1] || p[1]) + ' ' + p[0];
+  }
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function fitText(c, text, maxW, size, weight) {
+    let s = size;
+    c.font = weight + ' ' + s + 'px ' + IMG_FONT;
+    while (c.measureText(text).width > maxW && s > 14) { s -= 1; c.font = weight + ' ' + s + 'px ' + IMG_FONT; }
+  }
+
+  function drawHeader(c, W, H, sub, owner, right) {
+    const PAD = 52;
+    c.save(); roundRect(c, 20, 20, W - 40, H - 40, 24); c.clip();
+    c.fillStyle = '#0f766e'; c.fillRect(20, 20, W - 40, 150); c.restore();
+    let tx = PAD;
+    if (logoImg) {
+      const bx = PAD, by = 42, bs = 96;
+      c.fillStyle = '#ffffff'; roundRect(c, bx, by, bs, bs, 16); c.fill();
+      const sc = Math.min((bs - 16) / logoImg.naturalWidth, (bs - 16) / logoImg.naturalHeight);
+      const w = logoImg.naturalWidth * sc, h = logoImg.naturalHeight * sc;
+      c.drawImage(logoImg, bx + (bs - w) / 2, by + (bs - h) / 2, w, h);
+      tx = PAD + bs + 18;
+    }
+    c.textAlign = 'left'; c.fillStyle = '#ffffff';
+    c.font = '700 32px ' + IMG_FONT; c.fillText('MESS MANAGEMENT', tx, 84);
+    c.font = '400 20px ' + IMG_FONT; c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.fillText(sub, tx, 114);
+    c.fillText('Mess Secretary: ' + owner, tx, 144);
+    c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.font = '700 24px ' + IMG_FONT;
+    c.fillText(right, W - PAD, 144);
+  }
+
+  const VW = 1200, VH = 1697;
+  async function renderVoucherCanvas(v, hand) {
+    try { await Promise.race([document.fonts.load('34px Caveat'), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    const S = 1.5, cv = document.createElement('canvas');
+    cv.width = Math.round(VW * S); cv.height = Math.round(VH * S);
+    const c = cv.getContext('2d');
+    c.scale(S, S);
+    c.fillStyle = '#ffffff'; c.fillRect(0, 0, VW, VH);
+    c.textBaseline = 'alphabetic';
+    const PR = 'Arial, Helvetica, sans-serif';
+    const HW = hand ? "'Caveat','Bradley Hand','Segoe Script','Comic Sans MS',cursive" : PR;
+    const K = '#111111', INK = hand ? '#1c2a5e' : '#111111';
+    const T = (txt, x, y, size, weight, align, font, color) => { c.font = (weight || '400') + ' ' + size + 'px ' + (font || PR); c.textAlign = align || 'left'; c.fillStyle = color || K; c.fillText(txt, x, y); };
+    const fitW = (txt, maxW, size, font) => { let z = size; c.font = '500 ' + z + 'px ' + font; while (c.measureText(txt).width > maxW && z > 12) { z -= 1; c.font = '500 ' + z + 'px ' + font; } return z; };
+    const L = (x1, y1, x2, y2, w) => { c.strokeStyle = K; c.lineWidth = w || 1.6; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+
+    const FS = hand ? 34 : 21, COLW = 535;
+    // lines -> rows (lambi para ko wrap karke)
+    const rows = [];
+    v.lines.forEach(l => {
+      const txt = String(l.text).replace(/----/g, '——');
+      if (l.t === 'para') {
+        c.font = '500 ' + FS + 'px ' + HW;
+        let cur = '';
+        txt.split(' ').forEach(w => {
+          const t2 = cur ? cur + ' ' + w : w;
+          if (c.measureText(t2).width > COLW && cur) { rows.push({ text: cur }); cur = w; } else cur = t2;
+        });
+        if (cur) rows.push({ text: cur });
+      } else rows.push({ text: txt, amount: l.amount });
+    });
+    const n = Math.max(13, rows.length);
+    const RH = n <= 17 ? 35.4 : 17 * 35.4 / n, sc = Math.max(0.55, RH / 35.4);
+    const top = 333, bodyEnd = top + n * RH, y0 = bodyEnd + 64;
+    const X0 = 55, X1 = 1165, C1 = 622, C2 = 796, C3 = 966;
+
+    // upar ka hissa
+    T('SAP DOCUMENT NO.:', 840, 22, 15, '400'); L(1005, 24, 1165, 24, 1.2);
+    T('LOCATION: ' + v.location, 845, 50, 17, '600');
+    T(v.title, 607, 94, 16, '400', 'center');
+    T(v.company, 607, 133, 24, '700', 'center');
+    T(v.imprest, 607, 170, 15, '400', 'center');
+    T('MR.', 75, 245, 17, '600'); L(118, 247, 395, 247, 1.4);
+    c.font = '500 ' + fitW(v.claimant, 255, 44, HW) + 'px ' + HW; c.fillStyle = INK; c.textAlign = 'left'; c.fillText(v.claimant, 128, 240);
+    T('EMP/REG NO.', 620, 246, 17, '600');
+    if (v.empNo) { c.font = '500 ' + fitW(v.empNo, 120, 40, HW) + 'px ' + HW; c.fillStyle = INK; c.fillText(v.empNo, 760, 242); }
+    T('DATE:', 960, 248, 17, '600'); L(1020, 250, 1170, 250, 1.4);
+    c.font = '500 ' + fitW(dmy(v.date), 145, 30, HW) + 'px ' + HW; c.fillStyle = INK; c.textAlign = 'left'; c.fillText(dmy(v.date), 1024, 243);
+
+    // table: bahar ka frame aur columns
+    c.strokeStyle = K; c.lineWidth = 2; c.strokeRect(X0, 265, X1 - X0, y0 - 265);
+    L(C1, 265, C1, bodyEnd, 1.8); L(C2, 265, C2, bodyEnd, 1.8); L(C3, 265, C3, y0, 1.8);
+    T('PARTICULARS', 301, 308, 17, '700', 'center');
+    T('COST CENTR/WBS', 709, 308, 17, '700', 'center');
+    T('COST ELEMENT /', 881, 300, 17, '700', 'center'); T('GL CODE', 881, 322, 17, '700', 'center');
+    T('AMOUNT (Rs)', 1065, 308, 17, '700', 'center');
+    L(X0, top, X1, top, 2);
+    for (let i = 1; i <= n; i++) L(X0, top + i * RH, X1, top + i * RH, 1.5);
+    // Rupees wali row
+    L(X0, bodyEnd + 34, X1, bodyEnd + 34, 1.6);
+    T('Rupees:', 66, bodyEnd + 23, 17, '400');
+
+    rows.forEach((r, i) => {
+      const base = top + i * RH + RH * 0.72;
+      c.font = '500 ' + fitW(r.text, COLW, FS * sc, HW) + 'px ' + HW; c.fillStyle = INK; c.textAlign = 'left'; c.fillText(r.text, 75, base);
+      if (r.amount != null) { const a = r.amount + '/-'; c.font = '500 ' + fitW(a, 150, (hand ? 38 : 22) * sc, HW) + 'px ' + HW; c.textAlign = 'center'; c.fillText(a, 1065, base); }
+    });
+    const words = v.words;
+    c.font = '500 ' + fitW(words, 780, hand ? 38 : 22, HW) + 'px ' + HW; c.fillStyle = INK; c.textAlign = 'left'; c.fillText(words, 150, bodyEnd + 26);
+    const tot = v.total + '/-';
+    c.font = '500 ' + fitW(tot, 150, hand ? 40 : 24, HW) + 'px ' + HW; c.textAlign = 'center'; c.fillText(tot, 1065, bodyEnd + 28);
+
+    // neeche ka hissa
+    c.strokeStyle = K; c.lineWidth = 2; c.strokeRect(33, y0, 1132, 645);
+    c.strokeRect(35, y0, 582, 318);
+    T('Payment Authorized', 237, y0 + 22, 18, '700');
+    L(40, y0 + 215, 290, y0 + 215, 1.2); L(370, y0 + 215, 615, y0 + 215, 1.2);
+    T('Verified for Payment', 50, y0 + 242, 18, '700'); T('Approved for Payment', 387, y0 + 240, 18, '700');
+    L(35, y0 + 253, 290, y0 + 253, 1.4); L(370, y0 + 253, 617, y0 + 253, 1.4);
+    T('SESO / ESO', 82, y0 + 290, 18, '700'); T('HOD-ES', 445, y0 + 285, 18, '700');
+    T('Prepared by:', 630, y0 + 85, 17, '600'); L(745, y0 + 100, 895, y0 + 100, 1.2);
+    T('Date:', 942, y0 + 90, 17, '400'); L(995, y0 + 98, 1155, y0 + 98, 1.2);
+    T('Checked by:', 628, y0 + 308, 17, '600'); L(740, y0 + 316, 900, y0 + 316, 1.2);
+    T('Date:', 942, y0 + 312, 17, '400'); L(995, y0 + 316, 1150, y0 + 316, 1.2);
+    T('Received Payment', 42, y0 + 433, 19, '600');
+    T('Signature', 42, y0 + 503, 17, '600'); L(140, y0 + 500, 372, y0 + 500, 1.2);
+    T('Date:', 42, y0 + 595, 17, '600'); L(140, y0 + 592, 372, y0 + 592, 1.2);
+    return cv;
+  }
+
+  function renderBillCanvas(r, b) {
+    const S = 2, W = 720, H = 930, PAD = 52;
+    const cv = document.createElement('canvas');
+    cv.width = W * S; cv.height = H * S;
+    const c = cv.getContext('2d');
+    c.scale(S, S);
+    c.textBaseline = 'alphabetic';
+
+    c.fillStyle = '#e8eef0'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ffffff'; roundRect(c, 20, 20, W - 40, H - 40, 24); c.fill();
+
+    drawHeader(c, W, H, 'Monthly Bill Slip', r.owner || '', monthLabel(r.month));
+
+    // member
+    c.textAlign = 'left'; c.fillStyle = '#111827';
+    fitText(c, b.name, W - PAD * 2, 34, '700'); c.fillText(b.name, PAD, 222);
+    c.fillStyle = '#6b7280'; c.font = '400 18px ' + IMG_FONT;
+    c.fillText('Member ID: ' + b.id, PAD, 250);
+
+    // detail rows
+    const detail = [
+      ['Total Present Days', b.presentDays + ' din'],
+      ['Company Paid Days (-)', b.companyDays + ' din'],
+      ['Net Chargeable Days', b.netDays + ' din'],
+      ['Per Day Mess Rate', 'Rs. ' + r.perDayRate]
+    ];
+    let y = 280;
+    detail.forEach(row => {
+      c.textAlign = 'left'; c.fillStyle = '#4b5563'; c.font = '400 22px ' + IMG_FONT; c.fillText(row[0], PAD, y + 36);
+      c.textAlign = 'right'; c.fillStyle = '#111827'; c.font = '700 24px ' + IMG_FONT; c.fillText(row[1], W - PAD, y + 36);
+      c.strokeStyle = '#e5e7eb'; c.lineWidth = 1; c.beginPath(); c.moveTo(PAD, y + 58); c.lineTo(W - PAD, y + 58); c.stroke();
+      y += 58;
+    });
+    y += 30;
+
+    // do boxes: bill aur jama
+    const bw = (W - PAD * 2 - 20) / 2;
+    const box = (x, label, value, bg, border, color) => {
+      c.fillStyle = bg; roundRect(c, x, y, bw, 120, 16); c.fill();
+      c.strokeStyle = border; c.lineWidth = 2; roundRect(c, x, y, bw, 120, 16); c.stroke();
+      c.textAlign = 'left'; c.fillStyle = '#4b5563'; c.font = '400 19px ' + IMG_FONT; c.fillText(label, x + 22, y + 40);
+      c.fillStyle = color; fitText(c, value, bw - 44, 34, '700'); c.fillText(value, x + 22, y + 90);
+    };
+    box(PAD, 'Total Monthly Bill', 'Rs. ' + fmt(b.billAmount), '#f0fdfa', '#99f6e4', '#115e59');
+    box(PAD + bw + 20, 'Jama (Advance)', 'Rs. ' + fmt(b.advance), '#eff6ff', '#bfdbfe', '#1d4ed8');
+    y += 150;
+
+    // status: bacha hua ya baqaya
+    const credit = b.balance >= 0;
+    c.fillStyle = credit ? '#dcfce7' : '#fee2e2'; roundRect(c, PAD, y, W - PAD * 2, 130, 18); c.fill();
+    c.textAlign = 'center'; c.fillStyle = credit ? '#166534' : '#991b1b';
+    c.font = '600 21px ' + IMG_FONT;
+    c.fillText(credit ? 'Bacha Hua Balance (Credit)' : 'Baqaya Wajib-ul-Ada (Due)', W / 2, y + 42);
+    c.font = '700 50px ' + IMG_FONT;
+    c.fillText('Rs. ' + fmt(Math.abs(b.balance)), W / 2, y + 100);
+
+    // footer
+    c.fillStyle = '#9ca3af'; c.font = '400 16px ' + IMG_FONT; c.textAlign = 'center';
+    c.fillText('Generated by Mess Management  |  ' + localToday(), W / 2, H - 50);
+    return cv;
+  }
+
+  function canvasToBlob(cv) {
+    return new Promise((resolve, reject) => cv.toBlob(b => b ? resolve(b) : reject(new Error('Image nahi ban saki.')), 'image/png'));
+  }
+
+  function setImgModal(o) {
+    if (curImg && curImg.url) URL.revokeObjectURL(curImg.url);
+    o.url = URL.createObjectURL(o.blob);
+    curImg = o;
+    $('imgTitle').textContent = o.title;
+    $('imgPhone').textContent = o.sub || '';
+    $('billImg').src = o.url;
+    $('imgChatBtn').classList.toggle('hidden', !!o.noChat);
+    $('imgChatBtn').disabled = !o.wa;
+    $('imgShareBtn').classList.toggle('hidden', !!o.noImgShare);
+    $('imgCopyBtn').classList.toggle('hidden', !!o.noCopy);
+    ['imgPdfBtn', 'imgPdfShare', 'imgPdfOpen'].forEach(id => $(id).classList.toggle('hidden', !o.pdfBlob));
+    $('imgHandWrap').classList.toggle('hidden', !o.snap);
+    if (o.snap) $('imgHand').checked = !!o.handOn;
+    const hint = $('imgHint');
+    if (!hint.dataset.d) hint.dataset.d = hint.textContent;
+    hint.textContent = o.hint || hint.dataset.d;
+    $('imgModal').classList.remove('hidden');
+  }
+
+  async function showBillImage(index) {
+    if (!currentBillReport) return;
+    const r = currentBillReport, b = r.bills[index];
+    const blob = await canvasToBlob(renderBillCanvas(r, b));
+    const safe = (b.name + '_' + r.month).replace(/[^A-Za-z0-9_-]+/g, '_');
+    const st = b.balance >= 0 ? 'Bacha hua: Rs ' + b.balance : 'Baqaya (Due): Rs ' + Math.abs(b.balance);
+    setImgModal({
+      blob: blob, b: b, r: r, filename: 'Bill_' + safe + '.png', wa: waNumber(b.phone),
+      title: b.name + ' ka Bill (Image)',
+      sub: b.phone ? ('WhatsApp number: ' + b.phone) : 'Is member ka phone number nahi likha (Members page par likhein).',
+      caption: 'Mess Bill ' + r.month + ' - ' + b.name,
+      text: 'Mess Bill ' + r.month + ' - ' + b.name + '\nTotal bill: Rs ' + b.billAmount + ', Jama: Rs ' + b.advance + ', ' + st
+    });
+  }
+
+  function closeBillImage() { $('imgModal').classList.add('hidden'); }
+  $('imgModal').addEventListener('click', e => { if (e.target === $('imgModal')) closeBillImage(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBillImage(); });
+
+  function downloadBillImage() {
+    if (!curImg) return;
+    if (NATIVE) { nativeShare(curImg.blob, curImg.filename, curImg.caption); return; }
+    const a = document.createElement('a');
+    a.href = curImg.url; a.download = curImg.filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  async function shareBillImage() {
+    if (!curImg) return;
+    if (NATIVE) { await nativeShare(curImg.blob, curImg.filename, curImg.caption); return; }
+    const caption = curImg.caption;
+    try {
+      const f = new File([curImg.blob], curImg.filename, { type: curImg.blob.type || 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        await navigator.share({ files: [f], text: caption });
+        return;
+      }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    downloadBillImage();
+    toast('Is browser mein seedha share nahi ho sakta. Image save kar di he. Ab "Is Number par Chat Kholein" dabake WhatsApp mein image bhej dein.', 'err');
+  }
+
+  async function copyBillImage() {
+    if (!curImg) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': curImg.blob })]);
+      toast('Image copy ho gayi. WhatsApp chat mein paste karein.');
+    } catch (e) {
+      toast('Is browser mein image copy nahi ho sakti. "Image Save Karein" dabayen ya image par long-press karein.', 'err');
+    }
+  }
+
+  function openWaChat() {
+    if (!curImg || !curImg.wa) return;
+    const text = curImg.text;
+    openExt('https://wa.me/' + curImg.wa + '?text=' + encodeURIComponent(text));
+  }
+
+  function showWaList() {
+    if (!currentBillReport) return;
+    const r = currentBillReport;
+    let h = '<div class="table-wrap"><table><tbody>';
+    r.bills.forEach((b, i) => {
+      h += `<tr><td><b>${esc(b.name)}</b><div class="muted">${b.phone ? esc(b.phone) : 'Phone number nahi (Members page par likhein)'}</div></td>
+        <td class="num">${b.balance >= 0 ? '<span class="pos">+' + fmt(b.balance) + '</span>' : '<span class="neg">' + fmt(b.balance) + '</span>'}</td>
+        <td class="act"><button class="btn wa sm" onclick="run(this, () => showBillImage(${i}))">Image + WhatsApp</button></td></tr>`;
+    });
+    $('waListBody').innerHTML = h + '</tbody></table></div>';
+    const box = $('waListBox'); box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showSlip(title, text) {
+    $('waSlipTitle').textContent = title;
+    $('waSlipText').value = text;
+    const box = $('waSlipBox'); box.classList.remove('hidden');
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showMemberSlip(index) {
+    if (!currentBillReport) return;
+    const r = currentBillReport, b = r.bills[index];
+    const statusLine = b.balance >= 0
+      ? `✅ *Bacha Huwa Balance (Credit):* Rs. +${b.balance}`
+      : `⚠️ *Baqaya Wajib-ul-Ada (Due):* Rs. ${Math.abs(b.balance)}`;
+    showSlip(b.name + ' ki WhatsApp Slip',
+`*MESS MONTHLY BILL SLIP*
+📅 *Month:* ${r.month}
+👤 *Member:* ${b.name} (${b.id})
+────────────────────
+• Total Present Days: ${b.presentDays}
+• Company Paid Days (-): ${b.companyDays}
+• *Net Chargeable Days:* ${b.netDays}
+• *Per Day Mess Rate:* Rs. ${r.perDayRate}
+────────────────────
+🧾 *Total Monthly Bill:* Rs. ${b.billAmount}
+💰 *Advance / Opening:* Rs. ${b.advance}
+${statusLine}
+────────────────────
+_Generated by Mess Secretary_`);
+  }
+
+  function showGroupSlip() {
+    if (!currentBillReport) return;
+    const r = currentBillReport;
+    const lines = r.bills.map(b => {
+      const tag = b.balance >= 0 ? `+${b.balance} Cr` : `${b.balance} Due`;
+      return `• ${b.name} (${b.netDays}d): Bill Rs.${b.billAmount} | Adv Rs.${b.advance} | *${tag}*`;
+    }).join('\n');
+    showSlip('Poore Mess ki Group Summary Slip',
+`*MESS MONTHLY SUMMARY (${r.month})*
+────────────────────
+• Total Kharcha: Rs. ${r.totalExpense}
+• Company Guest (-): Rs. ${r.companyGuestClaim}${r.tempGuestDays ? ' (temporary guests ' + r.tempGuestDays + ' din)' : ''}
+• Lunch Members (-): Rs. ${r.lunchMemberIncome}
+• *Net Mess Expense:* Rs. ${r.netMessExpense}
+• *Total Net Days:* ${r.totalChargeableDays}
+• *Per Day Rate:* Rs. ${r.perDayRate}
+────────────────────
+*MEMBER-WISE DETAIL:*
+${lines}
+────────────────────
+_Mess Secretary_`);
+  }
+
+  function copySlipText() {
+    const t = $('waSlipText');
+    t.select(); t.setSelectionRange(0, 99999);
+    const ok = () => toast('Slip copy ho gayi. Ab WhatsApp mein paste karein.');
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(ok).catch(() => { document.execCommand('copy'); ok(); });
+    else { document.execCommand('copy'); ok(); }
+  }
+
+  function openWhatsAppShare() {
+    openExt('https://wa.me/?text=' + encodeURIComponent($('waSlipText').value));
+  }
+
+  async function saveBillToSheet(m) { toast(await authApi('saveMonthlyBillSummary', m)); }
+
+  async function doCarryForward(m) {
+    const ok = await modal({
+      title: m + ' carry-forward karein?',
+      text: 'Bill save hoga, sab members ka closing balance agle mahine ka opening ban jayega aur ye mahina band ho jayega. Ye dobara undo nahi hota.',
+      okLabel: 'Haan, Carry-Forward'
+    });
+    if (!ok) return;
+    toast(await authApi('carryForwardBalances', m));
+    loadBill();
+  }
+
+  /* ============ Init ============ */
+  (async function init() {
+    $('logoutBtn').innerHTML = icon('out');
+    applyLogo();
+    const t = localToday();
+    ['expDate', 'attDate', 'glDate', 'advDate', 'itDate', 'coDate', 'clDate', 'cashDate'].forEach(id => $(id).value = t);
+    ['dashMonth', 'billMonth', 'entMonth', 'itMonth', 'ovMonth', 'clMonth', 'cashMonth'].forEach(id => $(id).value = t.slice(0, 7));
+    $('clFrom').value = t.slice(0, 7) + '-01'; $('clTo').value = monthEnd(t.slice(0, 7)); $('clVDate').value = t;
+    $('loginPin').addEventListener('keydown', e => { if (e.key === 'Enter') run($('loginForm').querySelector('.btn'), doLogin); });
+
+    let boot = null;
+    try { boot = await api('getBootstrap'); state.logo = boot.logo || ''; applyLogo(); lsSet('mess_boot', boot); }
+    catch (e) { const cb = lsGet('mess_boot', null); if (cb && OFFLINE_OK) { state.logo = cb.logo || ''; applyLogo(); } }
+
+    const tok = readToken();
+    if (tok) {
+      state.token = tok;
+      try {
+        const s = await api('getSession', tok);
+        lsSet('mess_sess', s);
+        await startApp(s);
+        return;
+      } catch (e) {
+        const s = lsGet('mess_sess', null);
+        if (e.net && OFFLINE_OK && s) { await startApp(s); return; }   // offline: pichla login chalne dein
+      }
+    }
+
+    state.token = null;
+    $('loginView').classList.remove('hidden');
+    if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
+    if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
+  })();
+  if (OFFLINE_OK && !window.Capacitor && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
