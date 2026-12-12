@@ -1,0 +1,6 @@
+{
+  "appId": "com.ppl.messmanagement",
+  "appName": "Mess Management",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
