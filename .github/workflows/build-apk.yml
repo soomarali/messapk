@@ -17,10 +17,26 @@ jobs:
           java-version: 17
       - name: Install
         run: npm install
+      - name: Live update link (GitHub Pages) lagayen
+        run: |
+          URL=""
+          if [ -f pages_url.txt ]; then URL=$(tr -d ' \r\n' < pages_url.txt); fi
+          case "$URL" in https://*) ;; *) URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/" ;; esac
+          echo "App is link se live chalegi: $URL"
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json'));c.server={androidScheme:'https',url:process.argv[1],cleartext:false,allowNavigation:['*.github.io','script.google.com','*.googleusercontent.com','wa.me','*.whatsapp.com']};fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))" "$URL"
       - name: Android project banayein
         run: npx cap add android
       - name: PPL icon lagayen
         run: cp -r res-overlay/. android/app/src/main/res/
+      - name: Phone ki apps (PDF viewer, WhatsApp) kholne ki ijazat
+        run: |
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          q='<queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="application/pdf"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="image/*"/></intent><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent><intent><action android:name="android.intent.action.SEND"/><data android:mimeType="*/*"/></intent></queries>'
+          s=s.replace('</manifest>',q+'</manifest>')
+          open(p,'w').write(s)
+          PY
       - name: Sync
         run: npx cap sync android
       - name: APK build
