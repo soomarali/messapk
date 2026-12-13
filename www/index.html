@@ -397,7 +397,7 @@
 
     <!-- MENU -->
     <section id="page-menu" class="page">
-      <div class="page-head"><div><h2>Monthly Menu</h2><p>Nashta, lunch aur dinner ka menu. Roman Urdu mein likhein, list Urdu mein banegi</p></div></div>
+      <div class="page-head"><div><h2>Khaane ka Menu</h2><p>Nashta, lunch aur dinner ka menu. Roman Urdu mein likhein, list Urdu mein banegi</p></div></div>
       <div class="card">
         <div class="row">
           <div><label>Mahina</label><input type="month" id="menuMonth" onchange="loadMenuPage()"></div>
@@ -754,7 +754,7 @@
 
   const PAGES = [
     { id: 'dashboard',  label: 'Dashboard',       c: ['#a78bfa', '#ec4899'], ic: 'home',   load: () => loadDashboard() },
-    { id: 'menu',       label: 'Menu',            c: ['#fbbf24', '#ea580c'], ic: 'coffee', load: () => loadMenuPage() },
+    { id: 'menu',       label: 'Khaane ka Menu',           c: ['#fbbf24', '#ea580c'], ic: 'coffee', load: () => loadMenuPage() },
     { id: 'attendance', label: 'Attendance',      c: ['#34d399', '#059669'], ic: 'check',  load: () => loadAttendance() },
     { id: 'expense',    label: 'Daily Kharcha',   c: ['#fb923c', '#ef4444'], ic: 'cart',   load: () => loadMini('expense', 'miniExpense') },
     { id: 'dairy',      label: 'Doodh / Anday',   c: ['#93c5fd', '#3b82f6'], ic: 'package', load: () => loadDairyPage() },
@@ -1280,7 +1280,7 @@
       }
       {
         const mt = d.menuToday;
-        h += `<div class="card" style="margin-bottom:14px"><h3>Aaj ka Menu</h3>` + (mt ? `
+        h += `<div class="card" style="margin-bottom:14px"><h3>Aaj ka Khaane ka Menu</h3>` + (mt ? `
           <div class="ur" style="font-size:18px;line-height:2.3"><b>ناشتہ:</b> ${esc(toUrdu(mt.b))}<br><b>دوپہر:</b> ${esc(toUrdu(mt.l))}<br><b>رات:</b> ${esc(toUrdu(mt.d))}${mt.t ? '<br><b>شام 5 بجے:</b> ' + esc(toUrdu(mt.t)) : ''}</div>
           <button class="btn ghost sm" style="margin-top:8px" onclick="navigate('menu')">Menu Dekhein / Badlein</button>`
           : '<div class="muted">Aaj ka menu abhi nahi bana.</div><button class="btn sm" style="margin-top:8px" onclick="navigate(\'menu\')">Menu Banayein</button>') + '</div>';
@@ -2214,10 +2214,10 @@
       }
       return done === k;
     };
-    for (let a = 0; a < 80; a++) {
-      heavyL.fill(false); heavyD.fill(false); setFri();
-      if (place(6, 0) && place(8, 1)) break;
-    }
+    // Sequence: 1 tareekh ko saada-saada; phir har teesra khana khaas (lunch achha, raat saada, phir dopahar saada raat achhi ...)
+    for (let sl = 2; sl < 2 * n; sl += 3) setHeavy(sl);
+    setFri();
+    for (let i = 0; i < n; i++) if (dow(i) === 5) { heavyD[i] = false; if (i > 0) heavyD[i - 1] = false; }
     const idxT = (arr) => arr.map((t, i) => t ? i : -1).filter(i => i >= 0);
     const hl = idxT(heavyL).filter(i => dow(i) !== 5), hd = idxT(heavyD);
     const fishL = mShuffle(hl).slice(0, 2), restL = hl.filter(i => fishL.indexOf(i) < 0);
@@ -2227,7 +2227,7 @@
     const chineseD = dsh.slice(4, 5);
     const lightL = [], lightD = [];
     for (let i = 0; i < n; i++) { if (!heavyL[i]) lightL.push(i); if (!heavyD[i]) lightD.push(i); }
-    const lk = Math.floor(Math.random() * 2), ltype = {}, dtype = {};
+    const lk = 0, ltype = {}, dtype = {};
     lightL.forEach((i, k) => { ltype[i] = (k + lk) % 2 ? 'sabzi' : 'daal'; });
     lightD.forEach((i, k) => { dtype[i] = (k + lk + 1) % 2 ? 'sabzi' : 'daal'; });
     const takenL = {}, takenD = {};
@@ -2318,7 +2318,7 @@
     return s;
   }
   const UR_FONT = '"Noto Nastaliq Urdu","Noto Naskh Arabic","Jameel Noori Nastaleeq","Segoe UI",Tahoma,serif';
-  async function renderMenuCanvas(month, days, owner) {
+  async function renderMenuCanvas(month, days, owner, preparer) {
     try { await document.fonts.load('20px "Noto Nastaliq Urdu"', 'ابپ'); await document.fonts.load('bold 20px "Noto Nastaliq Urdu"', 'ابپ'); } catch (e) {}
     const S = 2, W = 1240, H = 1754;
     const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
@@ -2331,15 +2331,15 @@
     if (logoImg) { c.fillStyle = '#fff'; roundRect(c, 50, 50, 118, 140, 16); c.fill(); c.drawImage(logoImg, 56, 56, 106, 128); }
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.direction = 'rtl'; c.textBaseline = 'middle';
     const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
-    c.font = 'bold 74px ' + UR_FONT; c.fillText('ماہانہ مینو', W / 2, 98);
+    c.font = 'bold 74px ' + UR_FONT; c.fillText('کھانے کا مینو', W / 2, 98);
     c.font = '46px ' + UR_FONT; c.fillText(UR_MONTHS[mo - 1] + ' ' + y, W / 2, 178);
     c.direction = 'ltr'; c.font = '600 24px Segoe UI, Arial, sans-serif'; c.textAlign = 'right';
-    c.fillText('MESS MENU', W - 50, 84); c.font = '22px Segoe UI, Arial, sans-serif'; c.fillText(monthLabel(month), W - 50, 120);
+    c.fillText('KHAANE KA MENU', W - 50, 84); c.font = '22px Segoe UI, Arial, sans-serif'; c.fillText(monthLabel(month), W - 50, 120);
     if (owner) c.fillText(owner, W - 50, 156);
     // table
     const X = 30, TW = W - 60, dateW = 120, avail = TW - dateW, cw = [avail * 0.25, avail * 0.36, avail * 0.25, avail * 0.14];
     const colX = k => X + TW - cw.slice(0, k + 1).reduce((a, b) => a + b, 0);
-    const top = 275, headH = 66, foot = 125, n = days.length;
+    const top = 275, headH = 66, foot = 150, n = days.length;
     const rowH = Math.min(50, (H - top - headH - foot) / n);
     const heads = [['ناشتہ', '#f97316'], ['دوپہر کا کھانا', '#16a34a'], ['رات کا کھانا', '#4f46e5'], ['شام 5 بجے', '#db2777']];
     c.direction = 'rtl'; c.textAlign = 'center';
@@ -2373,8 +2373,10 @@
     c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.strokeRect(X, top + headH + 6, TW, rowH * n);
     // footer
     c.direction = 'ltr'; c.textAlign = 'center'; c.fillStyle = '#64748b'; c.font = '20px Segoe UI, Arial, sans-serif';
-    c.fillText('Page prepared by soomar-kdt  |  soomar@ymail.com', W / 2, H - 30);
-    c.direction = 'rtl'; c.fillStyle = '#b45309'; c.font = '24px ' + UR_FONT; c.fillText('ہر جمعہ کو بریانی  •  لنچ اور ڈنر کے بعد چائے  •  شام 5 بجے چائے', W / 2, H - 82);
+    c.fillText('Page prepared by soomar-kdt  |  soomar@ymail.com', W / 2, H - 22);
+    c.fillStyle = '#0f766e'; c.font = 'bold 28px Segoe UI, Arial, sans-serif';
+    c.fillText('Menu prepared by: ' + (preparer || owner || ''), W / 2, H - 56);
+    c.direction = 'rtl'; c.fillStyle = '#b45309'; c.font = '24px ' + UR_FONT; c.fillText('ہر جمعہ کو بریانی  •  لنچ اور ڈنر کے بعد چائے  •  شام 5 بجے چائے', W / 2, H - 102);
     return cv;
   }
   async function menuPrint() {
@@ -2382,14 +2384,14 @@
     if (!month) throw new Error('Mahina select karein.');
     const days = menuCollect();
     if (!days.some(d => d.b || d.l || d.d || d.t)) throw new Error('Pehle menu banayein ya likhein.');
-    const cv = await renderMenuCanvas(month, days, (state.viewing && state.viewName) || (state.ws && state.ws !== 'All' ? state.ws : state.name));
+    const cv = await renderMenuCanvas(month, days, (state.viewing && state.viewName) || (state.ws && state.ws !== 'All' ? state.ws : state.name), state.name);
     const jpg = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Image nahi ban saki.')), 'image/jpeg', 0.93));
     const pdf = jpegToPdfBlob(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height);
     setImgModal({
       blob: jpg, pdfBlob: pdf, filename: 'Menu_' + month + '.jpg', pdfName: 'Menu_' + month + '.pdf',
-      title: 'Monthly Menu ' + monthLabel(month), sub: 'A4 size, Urdu likhai', caption: 'Mess Menu ' + monthLabel(month), text: '', wa: '',
-      noChat: true, noCopy: true, noImgShare: false,
-      hint: 'PDF Download karke ya "PDF Kholein / Print" se A4 par print karein aur mess mein laga dein. Agar Urdu ke kisi lafz ki likhai theek na ho to menu page par us dish ka naam sahi Roman Urdu mein likhein.'
+      title: 'Khaane ka Menu ' + monthLabel(month), sub: 'A4 size, Urdu likhai', caption: 'Khaane ka Menu ' + monthLabel(month), text: '', wa: '',
+      noChat: true, noCopy: true, noImgShare: false, shareLabel: 'Image WhatsApp Par Bhejein',
+      hint: 'Members ko bhejne ke liye: "Image WhatsApp Par Bhejein" (picture) ya "PDF Share Karein (WhatsApp)" (PDF) dabayen aur group ya member chunein. PDF Download / "PDF Kholein / Print" se A4 par print karke mess mein bhi laga sakte hain. Agar Urdu ke kisi lafz ki likhai theek na ho to menu page par us dish ka naam sahi Roman Urdu mein likhein.'
     });
   }
 
@@ -2860,6 +2862,7 @@
     $('imgChatBtn').classList.toggle('hidden', !!o.noChat);
     $('imgChatBtn').disabled = !o.wa;
     $('imgShareBtn').classList.toggle('hidden', !!o.noImgShare);
+    $('imgShareBtn').textContent = o.shareLabel || 'WhatsApp / Share (Image)';
     $('imgCopyBtn').classList.toggle('hidden', !!o.noCopy);
     ['imgPdfBtn', 'imgPdfShare', 'imgPdfOpen'].forEach(id => $(id).classList.toggle('hidden', !o.pdfBlob));
     $('imgHandWrap').classList.toggle('hidden', !o.snap);
@@ -3053,7 +3056,7 @@ _Mess Secretary_`);
     if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
     if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
   })();
-  const APP_VERSION = '2026-12-13-4';
+  const APP_VERSION = '2026-12-13-7';
   // Naya index.html GitHub par aate hi app mein "Update" ka button aa jata he
   async function checkAppUpdate() {
     if (!OFFLINE_OK || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
