@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
   <meta charset="utf-8">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0f2a2e">
@@ -153,6 +153,11 @@
     /* ---------- Admin data switch / read-only ---------- */
     .side-view { padding: 10px 12px; border-top: 1px solid rgba(255,255,255,.08); }
     .side-view label { color: #94a3a0; font-size: 11px; font-weight: 600; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .04em; }
+    .side-view select option { color: #111827; background: #ffffff; }
+    select option { color: #111827; background: #ffffff; }
+    .ur { font-family: 'Noto Nastaliq Urdu','Noto Naskh Arabic','Jameel Noori Nastaleeq',Tahoma,serif; direction: rtl; text-align: right; line-height: 2.1; color: #0f766e; font-size: 15px; min-height: 8px; }
+    .menu-table tr.fri td { background: #fef3c7; } .menu-table tr.today td { outline: 2px solid #0f766e; outline-offset: -2px; }
+    .menu-table td { vertical-align: top; }
     .side-view select { padding: 8px 10px; font-size: 13px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); }
     .ro-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 11px 14px; border-radius: 10px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-size: 13px; max-width: 1000px; }
     body.ro #appView .btn.block, body.ro #appView .btn-write, body.ro #appView .quick { display: none !important; }
@@ -285,7 +290,7 @@
       <button class="btn block" onclick="run(this, doCreateAdmin)">Admin Account Banayein</button>
     </div>
     <div class="site-foot" style="margin-top:22px;max-width:none">
-      <div>Page prepared by <b>soomar-kdt</b></div>
+      <div>Page prepared by <b>soomar-kdt</b> <span class="muted appver"></span></div>
       <div>Any query? <b>Contact us:</b> <a href="mailto:soomar@ymail.com?subject=Mess%20Management%20Query">soomar@ymail.com</a></div>
     </div>
   </div>
@@ -320,7 +325,46 @@
         <div><h2>Dashboard</h2><p>Mahine ka khulasa ek nazar mein</p></div>
         <div><input type="month" id="dashMonth" onchange="loadDashboard()"></div>
       </div>
+      <div id="handoverDash"></div>
       <div id="dashBody"></div>
+    </section>
+
+    <!-- DAIRY -->
+    <section id="page-dairy" class="page">
+      <div class="page-head"><div><h2>Doodh / Anday</h2><p>Roz ka doodh aur anday, rate, doodh wale ka monthly bill</p></div></div>
+      <div class="card">
+        <label>Mahina</label><input type="month" id="dairyMonth" onchange="loadDairyPage()">
+        <div class="row" style="margin-top:12px">
+          <div><label>Doodh ka rate (Rs. / Liter)</label><input type="number" id="rateMilk" inputmode="decimal" placeholder="e.g. 200"></div>
+          <div><label>Anday ka rate (Rs. / Darjan)</label><input type="number" id="rateEgg" inputmode="decimal" placeholder="e.g. 400"></div>
+        </div>
+        <button class="btn ghost sm" style="margin-top:10px" onclick="run(this, saveRates)">Rate Save Karein</button>
+      </div>
+      <div class="card"><h3>Doodh</h3>
+        <div id="milkSummary"></div>
+        <div class="row" style="margin-top:14px">
+          <div><label>Date</label><input type="date" id="dmDate"></div>
+          <div><label>Kitna doodh (Liter)</label><input type="number" id="dmQty" step="0.1" inputmode="decimal" oninput="dairyPreview()"></div>
+          <div><label>Rate (Rs. / Liter)</label><input type="number" id="dmRate" inputmode="decimal" oninput="dairyPreview()"></div>
+        </div>
+        <div id="dmAmt" class="muted" style="margin-top:6px"></div>
+        <button class="btn" style="margin-top:10px" onclick="run(this, saveMilk)">Doodh Entry Save</button>
+        <button class="btn ghost" style="margin-top:10px" onclick="run(this, shareMilkBill)">Doodh Wale Ka Bill (WhatsApp)</button>
+        <div id="milkList" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h3>Anday</h3>
+        <div id="eggSummary"></div>
+        <div class="row" style="margin-top:14px">
+          <div><label>Date</label><input type="date" id="deDate"></div>
+          <div><label>Kitne</label><input type="number" id="deQty" step="0.5" inputmode="decimal" oninput="dairyPreview()"></div>
+          <div><label>Unit</label><select id="deUnit" onchange="$('deRate').dataset.touched=''; dairyEggUnit()"><option value="Dozen">Darjan</option><option value="Piece">Anda (dana)</option></select></div>
+          <div><label>Rate (Rs.)</label><input type="number" id="deRate" inputmode="decimal" oninput="this.dataset.touched='1'; dairyPreview()"></div>
+        </div>
+        <div id="deAmt" class="muted" style="margin-top:6px"></div>
+        <button class="btn" style="margin-top:10px" onclick="run(this, saveEggs)">Anday Entry Save</button>
+        <div id="eggList" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h3>Is mahine kya kya aaya</h3><div id="supList"></div></div>
     </section>
 
     <!-- EXPENSE -->
@@ -332,18 +376,41 @@
           <div><label>Amount (Rs.)</label><input type="number" id="expAmount" placeholder="e.g. 2500" inputmode="decimal"></div>
         </div>
         <label>Category</label>
-        <select id="expCat">
+        <select id="expCat" onchange="expCatChanged()">
           <option value="Daily Sabzi">Daily Sabzi (Tamatar, Pyaz, Dhania, Podina, Lemon, Hari Mirch)</option>
-          <option value="Meat & Fish">Mutton / Beef / Chicken / Fish</option>
-          <option value="Milk & Eggs">Daily Milk &amp; Eggs</option>
+          <option value="Mutton">Mutton</option>
+          <option value="Beef">Beef</option>
+          <option value="Chicken">Chicken</option>
+          <option value="Fish">Fish (Machli)</option>
+          <option value="Dahi">Dahi</option>
           <option value="Grocery">Monthly / General Grocery (Atta, Oil, Masalay)</option>
           <option value="Other">Other Mess Expense</option>
         </select>
+        <div id="expQtyWrap" class="hidden"><label>Kitna aaya (Kg) <span class="muted">- likhne se mahine ka hisab banta rahega</span></label>
+          <input type="number" id="expQty" step="0.01" inputmode="decimal" placeholder="e.g. 2.5"></div>
         <label>Item Details</label>
         <input type="text" id="expItem" placeholder="e.g. 2kg Chicken, 5L Milk, Tamatar Pyaz">
         <button class="btn block" onclick="run(this, saveExpense)">Save Kharcha</button>
       </div>
       <div class="card"><h3>Aap ki aakhri entries</h3><div id="miniExpense"></div></div>
+    </section>
+
+    <!-- MENU -->
+    <section id="page-menu" class="page">
+      <div class="page-head"><div><h2>Monthly Menu</h2><p>Nashta, lunch aur dinner ka menu. Roman Urdu mein likhein, list Urdu mein banegi</p></div></div>
+      <div class="card">
+        <div class="row">
+          <div><label>Mahina</label><input type="month" id="menuMonth" onchange="loadMenuPage()"></div>
+        </div>
+        <div class="quick" style="margin-top:12px">
+          <button type="button" class="btn ghost sm" onclick="run(this, menuAuto)">Apne aap Menu Banayein</button>
+          <button type="button" class="btn sm" onclick="run(this, menuSave)">Save</button>
+          <button type="button" class="btn sm" style="background:#ea580c" onclick="run(this, menuPrint)">A4 Print / PDF</button>
+        </div>
+        <div id="menuNotice" style="margin-top:12px"></div>
+        <div id="menuBody"></div>
+      </div>
+      <div class="card"><h3>Menu ke badlav (history)</h3><div id="menuLog"></div></div>
     </section>
 
     <!-- ATTENDANCE -->
@@ -623,7 +690,13 @@
         <p class="muted" style="margin:0 0 10px">Agar mess do secretary milkar chalate hain to yahan dusre secretary ko request bhejein. Wo apne account mein Accept karein to dono ki entries aur attendance aik hi hisab mein chalengi, aur har entry par likha hoga ke kis ne ki.</p>
         <div id="partnerBody"><div class="empty">Load ho raha he...</div></div>
       </div>
+      <div class="card" id="handoverCard">
+        <h3>Mess Handover (mess kisi aur ko dena)</h3>
+        <p class="muted" style="margin:0 0 10px">Mess kisi aur secretary ko dena ho to yahan request bhejein. Accept hone par sirf ye unke paas jata he: baqi cash, bacha hua saman (stock), pending claim aur (chahein to) members ke balance. Aap ka purana khaata aur record aap ke paas hi rehta he, kuch delete nahi hota. Naye mahine se naya secretary apni entries karta he. Wo chahein to baad mein apne sath partner bhi shamil kar sakte hain.</p>
+        <div id="handoverBody"><div class="empty">Load ho raha he...</div></div>
+      </div>
       <div class="admin-only hidden">
+        <div class="card" id="mreqCard"><h3>Member hatane ki requests</h3><div id="mreqList"></div></div>
         <div class="card" id="reqCard">
           <h3>Signup Requests (approval ke liye)</h3>
           <div id="reqList"></div>
@@ -655,7 +728,7 @@
       </div>
     </section>
     <footer class="site-foot">
-      <div>Page prepared by <b>soomar-kdt</b></div>
+      <div>Page prepared by <b>soomar-kdt</b> <span class="muted appver"></span></div>
       <div>Any query? <b>Contact us:</b> <a href="mailto:soomar@ymail.com?subject=Mess%20Management%20Query">soomar@ymail.com</a></div>
     </footer>
   </main>
@@ -681,8 +754,10 @@
 
   const PAGES = [
     { id: 'dashboard',  label: 'Dashboard',       c: ['#a78bfa', '#ec4899'], ic: 'home',   load: () => loadDashboard() },
-    { id: 'expense',    label: 'Daily Kharcha',   c: ['#fb923c', '#ef4444'], ic: 'cart',   load: () => loadMini('expense', 'miniExpense') },
+    { id: 'menu',       label: 'Menu',            c: ['#fbbf24', '#ea580c'], ic: 'coffee', load: () => loadMenuPage() },
     { id: 'attendance', label: 'Attendance',      c: ['#34d399', '#059669'], ic: 'check',  load: () => loadAttendance() },
+    { id: 'expense',    label: 'Daily Kharcha',   c: ['#fb923c', '#ef4444'], ic: 'cart',   load: () => loadMini('expense', 'miniExpense') },
+    { id: 'dairy',      label: 'Doodh / Anday',   c: ['#93c5fd', '#3b82f6'], ic: 'package', load: () => loadDairyPage() },
     { id: 'guest',      label: 'Guest / Lunch',   c: ['#fbbf24', '#f97316'], ic: 'coffee', load: () => { loadMini('guest', 'miniGuest'); loadRates(); } },
     { id: 'claim',      label: 'Company Claim',   c: ['#38bdf8', '#2563eb'], ic: 'briefcase', load: () => loadClaimPage() },
     { id: 'cash',       label: 'Cash',            c: ['#4ade80', '#0d9488'], ic: 'wallet', load: () => loadCashPage() },
@@ -1022,6 +1097,27 @@
     } catch (e) { toast(cleanErr(e), 'err'); btn.disabled = false; }
   });
 
+  async function loadMemberReqs() {
+    const el = $('mreqList'); if (!el) return;
+    try {
+      const rows = await authApi('listMemberRequests');
+      el.innerHTML = rows.length ? rows.map(r => `<div class="sb warn" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:10px;margin-bottom:8px">
+        <span><b>${esc(r.by)}</b> (mess: ${esc(r.owner)}) member <b>${esc(r.memberName)}</b> ko hatana chahte hain. ${r.type === 'Temporary' ? '' : 'Balance: Rs. ' + fmt(r.balance) + '.'}</span>
+        <span><button class="btn sm" onclick="run(this, () => decideMemberReq('${esc(r.id)}', true))">Manzoor</button>
+        <button class="btn ghost sm" onclick="run(this, () => decideMemberReq('${esc(r.id)}', false))">Reject</button></span></div>`).join('') : '<div class="empty">Koi request nahi.</div>';
+    } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+  async function decideMemberReq(id, approve) {
+    let pin, perm = false;
+    if (approve) {
+      pin = await modal({ title: 'Member hatane ki manzoori', text: 'Tasdeeq ke liye apna (Admin) PIN likhein.', input: 'password', okLabel: 'Manzoor' });
+      if (!pin) return;
+      perm = await modal({ title: 'Record bhi mita dein?', text: '"Haan" par member ki advance aur attendance ka record bhi hamesha ke liye delete ho jaega. "Cancel" par sirf list se hatega, record mehfooz.', okLabel: 'Haan, sab mita do', danger: true });
+    }
+    toast(await authApi('decideMemberRemoval', { id: id, approve: !!approve, pin: pin, permanent: !!perm }));
+    loadMemberReqs();
+  }
+
   async function loadAudit() {
     const el = $('auditList'); if (!el) return;
     try {
@@ -1052,7 +1148,7 @@
     const el = $(elId);
     el.innerHTML = '<div class="empty">Load ho raha he...</div>';
     try {
-      const list = await authApi('listEntries', type, localToday().slice(0, 7), { limit: 5 });
+      const list = await authApi('listEntries', type, localToday().slice(0, 7), type === 'expense' ? { limit: 5, notCats: ['Milk', 'Eggs'] } : { limit: 5 });
       el.innerHTML = entriesTable(list, type);
     } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
   }
@@ -1157,6 +1253,7 @@
 
   /* ============ Dashboard ============ */
   async function loadDashboard() {
+    loadHandoverDash();
     const body = $('dashBody');
     body.innerHTML = '<div class="empty">Load ho raha he...</div>';
     try {
@@ -1168,6 +1265,30 @@
       }
       if (d.mode === 'consumption') h += '<div class="notice info">Is mahine ka hisab consumption (istemal) ke mutabiq he.</div>';
       if (d.warning) h += `<div class="notice warn">${esc(d.warning)}</div>`;
+
+      if (d.attendanceToday) {
+        const a = d.attendanceToday;
+        h += `<div class="card" style="margin-bottom:14px"><h3>Aaj ki Hazri (Permanent members: ${a.total})</h3>` + (a.taken ? `
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+            <span class="badge ok" style="font-size:15px;padding:8px 14px">Present: <b>${a.present}</b></span>
+            <span class="badge bad" style="font-size:15px;padding:8px 14px">Absent: <b>${a.absent}</b></span>
+            <span class="badge warn" style="font-size:15px;padding:8px 14px">Company Paid: <b>${a.company}</b></span>
+            ${a.notMarked ? `<span class="badge" style="font-size:15px;padding:8px 14px">Nahi lagi: <b>${a.notMarked}</b></span>` : ''}</div>
+          ${a.absentNames.length ? '<div class="muted">Absent: ' + a.absentNames.map(esc).join(', ') + '</div>' : ''}
+          ${a.companyNames.length ? '<div class="muted">Company paid (claim mein): ' + a.companyNames.map(esc).join(', ') + '</div>' : ''}`
+          : '<div class="muted">Aaj ki attendance abhi nahi lagi.</div><button class="btn sm" style="margin-top:8px" onclick="navigate(\'attendance\')">Attendance Lagayen</button>') + '</div>';
+      }
+      {
+        const mt = d.menuToday;
+        h += `<div class="card" style="margin-bottom:14px"><h3>Aaj ka Menu</h3>` + (mt ? `
+          <div class="ur" style="font-size:18px;line-height:2.3"><b>ناشتہ:</b> ${esc(toUrdu(mt.b))}<br><b>دوپہر:</b> ${esc(toUrdu(mt.l))}<br><b>رات:</b> ${esc(toUrdu(mt.d))}${mt.t ? '<br><b>شام 5 بجے:</b> ' + esc(toUrdu(mt.t)) : ''}</div>
+          <button class="btn ghost sm" style="margin-top:8px" onclick="navigate('menu')">Menu Dekhein / Badlein</button>`
+          : '<div class="muted">Aaj ka menu abhi nahi bana.</div><button class="btn sm" style="margin-top:8px" onclick="navigate(\'menu\')">Menu Banayein</button>') + '</div>';
+      }
+
+      if (d.supplies && d.supplies.some(x => x.count)) {
+        h += `<div class="card" style="margin-bottom:14px"><h3>Is mahine ab tak kya kya aaya</h3>${suppliesHtml(d.supplies)}</div>`;
+      }
 
       h += `<div class="hero">
         <div><div class="sub">Abhi tak per day mess rate</div><div class="big">Rs. ${t.perDayRate.toFixed(2)}</div>
@@ -1435,7 +1556,34 @@
   /* ---- Android APK: file ko phone ke share menu se save/share karna ---- */
   const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
   // APK mein bahar ke link (WhatsApp) phone ki app mein khulte hain
-  function openExt(url) { if (NATIVE) { window.location.href = url; } else { window.open(url, '_blank'); } }
+  async function openExt(url) {
+    if (NATIVE) {
+      try { await Capacitor.registerPlugin('AppLauncher').openUrl({ url: url }); return; } catch (e) {}
+      try { window.open(url, '_system'); return; } catch (e) {}
+      window.location.href = url;
+    } else { window.open(url, '_blank'); }
+  }
+  async function nativeWrite(blob, name) {
+    const FS = Capacitor.registerPlugin('Filesystem');
+    const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    return FS.writeFile({ path: name, data: data, directory: 'CACHE' });
+  }
+  // File ko phone ke viewer (PDF reader / Gallery) mein kholna; viewer na ho to share menu
+  async function nativeOpen(blob, name, mime, text) {
+    try {
+      const w = await nativeWrite(blob, name);
+      await Capacitor.registerPlugin('FileOpener').open({ filePath: decodeURIComponent(String(w.uri).replace('file://', '')), contentType: mime, openWithDefault: true });
+    } catch (e) {
+      if (/cancel/i.test(String(e && (e.message || e)))) return;
+      toast('Viewer nahi khula, share menu khol raha hun.', 'err');
+      await nativeShare(blob, name, text);
+    }
+  }
+  // Pehli baar app khulne par zaroori ijazat (file save/share) maang lein
+  async function askNativePermissions() {
+    if (!NATIVE) return;
+    try { const FS = Capacitor.registerPlugin('Filesystem'); const c = await FS.checkPermissions(); if (c && c.publicStorage !== 'granted') await FS.requestPermissions(); } catch (e) {}
+  }
   async function nativeShare(blob, name, text) {
     try {
       const FS = Capacitor.registerPlugin('Filesystem'), SH = Capacitor.registerPlugin('Share');
@@ -1468,7 +1616,7 @@
   }
   function openPdf() {
     if (!curImg || !curImg.pdfBlob) return;
-    if (NATIVE) { nativeShare(curImg.pdfBlob, curImg.pdfName, curImg.caption); return; }
+    if (NATIVE) { nativeOpen(curImg.pdfBlob, curImg.pdfName, 'application/pdf', curImg.caption); return; }
     const u = URL.createObjectURL(curImg.pdfBlob);
     const w = window.open(u, '_blank');
     if (!w) { downloadPdf(); toast('PDF save ho gayi, usay khol kar print karein.'); }
@@ -1566,12 +1714,15 @@
   }
 
   /* ============ Expense ============ */
+  const SUP_KG = ['Mutton', 'Beef', 'Chicken', 'Fish', 'Dahi'];
+  function expCatChanged() { $('expQtyWrap').classList.toggle('hidden', SUP_KG.indexOf($('expCat').value) === -1); }
   async function saveExpense() {
     const data = { date: $('expDate').value, category: $('expCat').value, item: $('expItem').value, amount: $('expAmount').value };
+    if (SUP_KG.indexOf(data.category) !== -1 && $('expQty').value) { data.qty = $('expQty').value; data.unit = 'Kg'; }
     if (!data.date) throw new Error('Date select karein.');
     if (!data.amount) throw new Error('Amount likhein.');
     toast(await authApi('addExpense', data));
-    $('expItem').value = ''; $('expAmount').value = '';
+    $('expItem').value = ''; $('expAmount').value = ''; $('expQty').value = '';
     loadMini('expense', 'miniExpense');
   }
 
@@ -1599,7 +1750,7 @@
         box.innerHTML = '<div class="notice warn">Koi Permanent Member nahi mila. Pehle "Members" page par add karein.</div>';
         return;
       }
-      let h = '<div class="table-wrap"><table class="att-table"><thead><tr><th>Member</th><th>Attendance</th><th>Company Paid (-)</th></tr></thead><tbody>';
+      let h = '<div class="table-wrap"><table class="att-table"><thead><tr><th>Member</th><th>Attendance</th><th>Company Paid (-)<div class="muted" style="font-weight:400">Haan = mess mein absent, company guest claim mein</div></th></tr></thead><tbody>';
       perm.forEach(m => {
         const s = saved.rows[m.id] || { present: 1, comp: 0 };
         h += `<tr class="att-row" data-id="${esc(m.id)}" data-name="${encodeURIComponent(m.name)}">
@@ -1761,7 +1912,10 @@
             <td><input type="tel" id="ph-${esc(m.id)}" value="${esc(m.phone)}" placeholder="03001234567" style="min-width:150px"></td>
             <td><input type="text" id="em-${esc(m.id)}" value="${esc(m.empNo)}" placeholder="e.g. 2950" maxlength="20" style="min-width:90px;width:110px"></td>
             <td>${m.type === 'Temporary' ? `<input type="text" id="ds-${esc(m.id)}" value="${esc(m.designation)}" placeholder="Designation" maxlength="40" style="min-width:120px">` : '<span class="muted">&mdash;</span>'}</td>
-            <td class="act"><button class="btn ghost sm btn-write" data-act="phone" data-id="${esc(m.id)}">Save</button></td></tr>`;
+            <td class="act"><button class="btn ghost sm btn-write" data-act="phone" data-id="${esc(m.id)}">Save</button>
+              <button class="btn ghost sm" data-act="mrename" data-id="${esc(m.id)}" data-name="${esc(m.name)}">Rename</button>
+              ${state.role === 'Admin' ? `<button class="btn ghost sm" data-act="medit" data-id="${esc(m.id)}" data-name="${esc(m.name)}" data-phone="${esc(m.phone)}" data-emp="${esc(m.empNo)}" data-desig="${esc(m.designation)}" data-bal="${m.advance}" data-type="${esc(m.type)}">Admin Edit</button>` : ''}
+              ${m.removalPending ? '<span class="badge warn">Hatane ki request admin ke paas</span>' : `<button class="btn danger sm" data-act="mremove" data-id="${esc(m.id)}" data-name="${esc(m.name)}">${state.role === 'Admin' ? 'Remove' : 'Remove (Admin se)'}</button>`}</td></tr>`;
         });
         $('memList').innerHTML = lh + '</tbody></table></div>';
       }
@@ -1832,11 +1986,11 @@
 
   /* ============ Users ============ */
   async function loadUsersPage() {
-    loadPartner();
+    loadPartner(); loadHandover();
     if (state.role !== 'Admin') return;
     loadOverview();
     loadRequests();
-    loadAudit();
+    loadAudit(); loadMemberReqs();
     const el = $('userList');
     try {
       const users = await authApi('listUsers');
@@ -1880,6 +2034,25 @@
         await partnerChanged();
       } else if (b.dataset.act === 'phone') {
         toast(await authApi('updateMemberPhone', { memberId: b.dataset.id, phone: $('ph-' + b.dataset.id).value, empNo: $('em-' + b.dataset.id).value, designation: $('ds-' + b.dataset.id) ? $('ds-' + b.dataset.id).value : undefined }));
+      } else if (b.dataset.act === 'mrename') {
+        const nn = await modal({ title: b.dataset.name + ' ka naam badlein', text: 'Member ka naya naam likhein. Purani entries mein bhi naya naam dikhega.', input: 'text', value: b.dataset.name, okLabel: 'Naam Badlein' });
+        if (nn === null || !String(nn).trim()) return;
+        toast(await authApi('renameMember', { memberId: b.dataset.id, newName: String(nn).trim() }));
+        loadMembersPage();
+      } else if (b.dataset.act === 'medit') {
+        const defs = [['name', 'Naam', 'text'], ['phone', 'Phone', 'text'], ['empNo', 'Emp / Reg No', 'text']];
+        if (b.dataset.type === 'Temporary') defs.push(['designation', 'Designation', 'text']); else defs.push(['balance', 'Balance (Rs.)', 'number']);
+        const vals = await editDialog('Member edit (Admin)', defs, { name: b.dataset.name, phone: b.dataset.phone, empNo: b.dataset.emp, designation: b.dataset.desig, balance: b.dataset.bal });
+        if (!vals) return;
+        toast(await authApi('editMember', Object.assign({ memberId: b.dataset.id }, vals)));
+        loadMembersPage();
+      } else if (b.dataset.act === 'mremove') {
+        const pin = await modal({ title: b.dataset.name + ' ko hatayen?', text: state.role === 'Admin' ? 'Member list se hat jaega, purani entries aur bills mehfooz rahenge. Tasdeeq ke liye apna PIN likhein.' : 'Ye request Admin ko jaegi. Admin manzoor karega tab member hatega. Apna PIN likhein.', input: 'password', okLabel: state.role === 'Admin' ? 'Remove' : 'Request Bhejein', danger: true });
+        if (!pin) return;
+        let perm = false;
+        if (state.role === 'Admin') perm = await modal({ title: 'Record bhi mita dein?', text: 'Admin ikhtiyar: "Haan" par is member ki advance aur attendance ka record bhi hamesha ke liye delete ho jaega. "Cancel" par sirf list se hatega.', okLabel: 'Haan, sab mita do', danger: true });
+        toast(await authApi('removeMember', { memberId: b.dataset.id, pin: pin, permanent: !!perm }));
+        loadMembersPage();
       } else if (b.dataset.act === 'rename') {
         const nn = await modal({ title: name + ' ka naam badlein', text: 'Naya login naam likhein. User ka data wesa hi rahega, bas unhein naye naam se login karna hoga.', input: 'text', value: name, okLabel: 'Naam Badlein' });
         if (nn === null || !String(nn).trim()) return;
@@ -1946,6 +2119,413 @@
   async function partnerChanged() {
     const s = await api('getSession', state.token);
     await startApp(s); navigate('users');
+  }
+
+
+  /* ============ Urdu likhai (Roman Urdu -> Urdu) ============ */
+  const UR_WORDS = {
+    paratha:'پراٹھا', parathay:'پراٹھے', anda:'انڈا', omelette:'آملیٹ', omelet:'آملیٹ', omlet:'آملیٹ', fry:'فرائی', boiled:'ابلا ہوا', boil:'ابلا ہوا', chai:'چائے', tea:'چائے',
+    ghotala:'گھوٹالہ', cholay:'چھولے', chole:'چھولے', chanay:'چنے', puri:'پوری', poori:'پوری', aloo:'آلو', halwa:'حلوہ', daal:'دال', dal:'دال', mash:'ماش', masoor:'مسور', chana:'چنا',
+    moong:'مونگ', mix:'مکس', sabzi:'سبزی', roti:'روٹی', chawal:'چاول', besan:'بیسن', curry:'کری', biryani:'بریانی', briyani:'بریانی', raita:'رائتہ', chicken:'چکن', mutton:'مٹن', beef:'بیف',
+    karahi:'کڑاہی', masala:'مصالحہ', salan:'سالن', qeema:'قیمہ', kaleeji:'کلیجی', paya:'پائے', bakray:'بکرے', bakre:'بکرے', keema:'قیمہ', matar:'مٹر', gobi:'گوبھی', bhindi:'بھنڈی', tinda:'ٹنڈا', lauki:'لوکی', palak:'پالک', baingan:'بینگن',
+    turai:'ترئی', kaddu:'کدو', karela:'کریلا', gajar:'گاجر', shimla:'شملہ', mirch:'مرچ', tamatar:'ٹماٹر', pyaz:'پیاز', gosht:'گوشت', sada:'سادہ', pulao:'پلاؤ', kheer:'کھیر', zarda:'زردہ',
+    dahi:'دہی', salad:'سلاد', naan:'نان', kofta:'کوفتہ', kabab:'کباب', shorba:'شوربہ', aur:'اور', ya:'یا', ke:'کے', sath:'ساتھ', wali:'والی', wala:'والا', special:'اسپیشل', bhuna:'بھنا',
+    hua:'ہوا', gajrela:'گاجر کا حلوہ', fruit:'فروٹ', seb:'سیب', kela:'کیلا', dosa:'ڈوسا', nihari:'نہاری', haleem:'حلیم', paye:'پائے', jalebi:'جلیبی', samosa:'سموسہ', pakora:'پکوڑے', pakoray:'پکوڑے',
+    bhujia:'بھجیا', khichri:'کھچڑی', kadhi:'کڑھی', pakwan:'پکوان', lassi:'لسی', doodh:'دودھ', sewaiyan:'سویاں', channa:'چنا', lobia:'لوبیا', rajma:'راجما', mix:'مکس', sabz:'سبز', gola:'گولا', fish:'مچھلی', cold:'کولڈ', drink:'ڈرنک', kheera:'کھیرا', lemon:'لیمو', chinese:'چائنیز', qorma:'قورمہ', shashlik:'شاشلک', shahlik:'شاشلک', custard:'کسٹرڈ', sewaiyan:'سویاں', shalgham:'شلجم', cutlets:'کٹلیٹس', cutlet:'کٹلیٹ', baje:'بجے', sham:'شام', biscuit:'بسکٹ', with:'کے ساتھ'
+  };
+  const UR_DIG = { kh:'خ', gh:'غ', sh:'ش', ch:'چ', zh:'ژ', bh:'بھ', ph:'پھ', th:'تھ', dh:'دھ', jh:'جھ' };
+  const UR_SING = { b:'ب', c:'ک', d:'د', f:'ف', g:'گ', h:'ہ', j:'ج', k:'ک', l:'ل', m:'م', n:'ن', p:'پ', q:'ق', r:'ر', s:'س', t:'ت', v:'و', w:'و', x:'کس', y:'ی', z:'ز' };
+  // Dictionary mein na milne wale lafz ka andaza (awaz ke hisab se)
+  function urPhonetic(w) {
+    let out = '', i = 0;
+    while (i < w.length) {
+      const two = w.substr(i, 2), ch = w[i], first = i === 0, last = i === w.length - 1;
+      if (UR_DIG[two]) { out += UR_DIG[two]; i += 2; continue; }
+      if (two === 'aa') { out += first ? 'آ' : 'ا'; i += 2; continue; }
+      if (two === 'ee') { out += first ? 'ای' : 'ی'; i += 2; continue; }
+      if (two === 'oo') { out += first ? 'او' : 'و'; i += 2; continue; }
+      if (two === 'ai') { out += first ? 'ا' : 'ے'; i += 2; continue; }
+      if (two === 'au') { out += 'او'; i += 2; continue; }
+      if ('aeiou'.indexOf(ch) !== -1) {
+        if (ch === 'a') out += (first || last) ? 'ا' : '';
+        else if (ch === 'e') out += first ? 'ا' : (last ? 'ے' : '');
+        else if (ch === 'i') out += first ? 'ا' : (last ? 'ی' : '');
+        else if (ch === 'o') out += first ? 'او' : 'و';
+        else if (ch === 'u') out += first ? 'ا' : (last ? 'و' : '');
+        i++; continue;
+      }
+      out += UR_SING[ch] || ch; i++;
+    }
+    return out;
+  }
+  function urWord(w) {
+    const m = w.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
+    if (!m) return w;
+    const k = m[2].toLowerCase();
+    return m[1] + (UR_WORDS[k] || urPhonetic(k)) + m[3];
+  }
+  function toUrdu(t) {
+    return String(t || '').split('+').map(seg => seg.trim().split(/\s+/).filter(Boolean).map(urWord).join(' ')).filter(Boolean).join(' + ');
+  }
+  const UR_DAYS = ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'];
+  const UR_MONTHS = ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'];
+  const EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  /* ============ Monthly Menu: apne aap banana ============ */
+  function mShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function mBag(pool) { let bag = []; return () => { if (!bag.length) bag = mShuffle(pool); return bag.pop(); }; }
+  function genMenu(month) {
+    const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7)), n = new Date(y, mo, 0).getDate();
+    const dow = i => new Date(y, mo - 1, i + 1).getDay();
+    const eggs = mShuffle(['Anda Omelette', 'Anda Fry', 'Anda Boiled']);
+    const sabziPool = ['Aloo Gobi', 'Aloo Matar', 'Bhindi', 'Tinda', 'Palak Aloo', 'Mix Sabzi', 'Aloo Baingan', 'Turai', 'Kaddu', 'Gajar Matar', 'Aloo Shimla Mirch', 'Shalgham Matar'];
+    const sabziL = mBag(sabziPool.concat(['Anda Aloo', 'Anda Aloo'])), sabziD = mBag(sabziPool);
+    const daal = mBag(['Daal Mix', 'Daal Mash', 'Daal Mix Lauki']);
+    const salad = (() => { let k = Math.floor(Math.random() * 2); return () => ['Mix Salad', 'Kheera Lemon'][(k++) % 2]; })();
+    const sweet = (() => { const b = mBag(['Zarda', 'Custard', 'Mix Sewaiyan']); return b; })();
+    const kinds = mShuffle(['Chicken', 'Mutton', 'Beef']);
+    const mkMeat = (dishes) => { const bags = {}; Object.keys(dishes).forEach(k => { bags[k] = mBag(dishes[k]); }); let c = 0; return () => bags[kinds[(c++) % 3]](); };
+    const meatL = mkMeat({ Chicken: ['Chicken Karahi', 'Chicken Shashlik', 'Chicken Qorma', 'Chicken Curry', 'Chicken Qeema'], Mutton: ['Mutton Qorma', 'Mutton Curry', 'Mutton Karahi', 'Mutton Qeema'], Beef: ['Beef Curry', 'Beef Masala'] });
+    const meatD = mkMeat({ Chicken: ['Chicken Karahi', 'Chicken Shashlik', 'Chicken Qorma', 'Chicken Curry'], Mutton: ['Mutton Qorma', 'Mutton Curry', 'Mutton Karahi'], Beef: ['Beef Curry', 'Beef Masala'] });
+    const qeema = mBag(['Aloo Qeema', 'Matar Qeema']), fishB = mBag(['Fish Fry', 'Fish Curry']);
+    // Nashta: 6 khaas din (2 anda qeema, 2 cholay, 2 puri aloo halwa), poore mahine mein phaile hue
+    const types = mShuffle(['Anda Qeema', 'Anda Qeema', 'Cholay', 'Cholay', 'Puri', 'Puri', 'Kaleeji']), special = {};
+    types.forEach((t, k) => { const a = Math.floor(k * n / 7), b = Math.max(a, Math.floor((k + 1) * n / 7) - 1); special[a + Math.floor(Math.random() * (b - a + 1))] = t; });
+    // k din chunna, poore mahine mein phaila kar, un mein se jo pehle le liye gaye (taken) wo chhor kar
+    const pick = (cands, k, taken) => {
+      const c = cands.filter(i => !taken[i]); const out = [];
+      for (let j = 0; j < k && c.length; j++) {
+        const lo = Math.floor(j * c.length / k), hi = Math.max(lo, Math.floor((j + 1) * c.length / k) - 1);
+        const i = c[lo + Math.floor(Math.random() * (hi - lo + 1))]; out.push(i); taken[i] = true;
+      }
+      return out;
+    };
+    const heavyL = new Array(n).fill(false), heavyD = new Array(n).fill(false);
+    const setFri = () => { for (let i = 0; i < n; i++) if (dow(i) === 5) heavyL[i] = true; };
+    // koi do heavy khane (gosht/machli/chicken/biryani) aamne saamne nahi: lunch->usi raat, raat->agli dopahar
+    const slotHeavy = s => s < 0 || s >= 2 * n ? false : (s % 2 === 0 ? heavyL[s / 2] : heavyD[(s - 1) / 2]);
+    const setHeavy = s => { if (s % 2 === 0) heavyL[s / 2] = true; else heavyD[(s - 1) / 2] = true; };
+    const place = (k, parity) => {
+      let tries = 0, done = 0;
+      while (done < k && tries++ < 2000) {
+        const d = Math.floor(Math.random() * n), s = 2 * d + parity;
+        if (slotHeavy(s) || slotHeavy(s - 1) || slotHeavy(s + 1)) continue;
+        setHeavy(s); done++;
+      }
+      return done === k;
+    };
+    for (let a = 0; a < 80; a++) {
+      heavyL.fill(false); heavyD.fill(false); setFri();
+      if (place(6, 0) && place(8, 1)) break;
+    }
+    const idxT = (arr) => arr.map((t, i) => t ? i : -1).filter(i => i >= 0);
+    const hl = idxT(heavyL).filter(i => dow(i) !== 5), hd = idxT(heavyD);
+    const fishL = mShuffle(hl).slice(0, 2), restL = hl.filter(i => fishL.indexOf(i) < 0);
+    const payaL = restL.length ? [restL[Math.floor(Math.random() * restL.length)]] : [];
+    const fris = idxT(heavyL).filter(i => dow(i) === 5), chineseL = fris.length ? [fris[Math.floor(Math.random() * fris.length)]] : [];
+    const dsh = mShuffle(hd).filter(i => chineseL.indexOf(i) < 0), fishD = dsh.slice(0, 2), qeemaD = dsh.slice(2, 4);
+    const chineseD = dsh.slice(4, 5);
+    const lightL = [], lightD = [];
+    for (let i = 0; i < n; i++) { if (!heavyL[i]) lightL.push(i); if (!heavyD[i]) lightD.push(i); }
+    const lk = Math.floor(Math.random() * 2), ltype = {}, dtype = {};
+    lightL.forEach((i, k) => { ltype[i] = (k + lk) % 2 ? 'sabzi' : 'daal'; });
+    lightD.forEach((i, k) => { dtype[i] = (k + lk + 1) % 2 ? 'sabzi' : 'daal'; });
+    const takenL = {}, takenD = {};
+    const besan = pick(lightL.filter(i => ltype[i] === 'daal'), 2, takenL);
+    const cholayL = pick(lightL.filter(i => ltype[i] === 'daal'), 3, takenL);
+    const daalChawal = pick(lightD.filter(i => dtype[i] === 'daal' && !heavyL[i]), 2, takenD);
+    const cutlets = pick(lightD.filter(i => dtype[i] === 'sabzi'), 1, takenD);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const s = special[i];
+      const b = s === 'Anda Qeema' ? 'Paratha + Anda Qeema + Chai' : s === 'Cholay' ? 'Cholay + Paratha + Chai' : s === 'Puri' ? 'Puri + Aloo + Halwa + Chai' : s === 'Kaleeji' ? 'Kaleeji + Paratha + Chai' : 'Paratha + ' + eggs[i % 3] + ' + Chai';
+      let l;
+      if (heavyL[i] && dow(i) === 5) l = (chineseL.indexOf(i) !== -1 ? 'Chinese Biryani' : 'Chicken Biryani') + ' + Raita + Cold Drink + Chai';
+      else if (heavyL[i]) l = (payaL.indexOf(i) !== -1 ? 'Bakray Ke Paya' : fishL.indexOf(i) !== -1 ? fishB() : meatL()) + ' + Roti + ' + salad() + ' + Chai';
+      else if (besan.indexOf(i) !== -1) l = 'Besan Curry + Roti + ' + salad() + ' + ' + sweet() + ' + Chai';
+      else if (cholayL.indexOf(i) !== -1) l = 'Cholay + Roti + ' + salad() + ' + Chai';
+      else if (ltype[i] === 'daal') l = daal() + ' + Roti + ' + salad() + ' + ' + sweet() + ' + Chai';
+      else l = sabziL() + ' + Roti + ' + salad() + ' + Chai';
+      let d;
+      if (heavyD[i]) {
+        if (chineseD.indexOf(i) !== -1) d = 'Chinese Biryani + Raita + Chai';
+        else d = (qeemaD.indexOf(i) !== -1 ? qeema() : fishD.indexOf(i) !== -1 ? fishB() : meatD()) + ' + Roti + Chai';
+      } else if (dtype[i] === 'daal') d = daalChawal.indexOf(i) !== -1 ? 'Daal Chawal + Chai' : daal() + ' + Roti + Chai';
+      else d = (cutlets.indexOf(i) !== -1 ? 'Aloo Cutlets' : sabziD()) + ' + Roti + Chai';
+      out.push({ b: b, l: l, d: d, t: 'Chai' });
+    }
+    return out;
+  }
+
+  /* ============ Monthly Menu: page ============ */
+  let menuDays = [];
+  function menuRowHtml(d, i, today) {
+    const dt = d.date, dow = d.dow;
+    const st = dt < today ? '<span class="badge ok">Pakaya</span>' : dt === today ? '<span class="badge warn">Aaj</span>' : '<span class="badge">Pakana he</span>';
+    const inp = (k, v) => `<input type="text" id="m${k}-${i}" value="${esc(v)}" maxlength="120" oninput="menuUr(${i})" style="min-width:210px"><div class="ur" id="u${k}-${i}">${esc(toUrdu(v))}</div>`;
+    return `<tr class="${dow === 5 ? 'fri' : ''}${dt === today ? ' today' : ''}"><td><b>${dt.slice(8)}</b> ${EN_DAYS[dow]}<div>${st}</div></td><td>${inp('b', d.b)}</td><td>${inp('l', d.l)}</td><td>${inp('d', d.d)}</td><td>${inp('t', d.t)}</td></tr>`;
+  }
+  function menuUr(i) { ['b', 'l', 'd', 't'].forEach(k => { const el = $('u' + k + '-' + i); if (el) el.textContent = toUrdu($('m' + k + '-' + i).value); }); }
+  function menuCollect() { return menuDays.map((d, i) => ({ date: d.date, b: $('mb-' + i).value, l: $('ml-' + i).value, d: $('md-' + i).value, t: $('mt-' + i).value })); }
+  function menuRender() {
+    const today = localToday();
+    let h = '<div class="table-wrap"><table class="menu-table"><thead><tr><th>Tareekh</th><th>Nashta</th><th>Lunch</th><th>Dinner</th><th>Sham 5 baje</th></tr></thead><tbody>';
+    menuDays.forEach((d, i) => { h += menuRowHtml(d, i, today); });
+    $('menuBody').innerHTML = h + '</tbody></table></div>';
+  }
+  async function loadMenuPage() {
+    if (!$('menuMonth').value) $('menuMonth').value = localToday().slice(0, 7);
+    $('menuBody').innerHTML = '<div class="empty">Load ho raha he...</div>';
+    try {
+      const m = await authApi('getMenu', $('menuMonth').value);
+      menuDays = m.days;
+      menuRender();
+      $('menuNotice').innerHTML = m.hasAny ? '' : '<div class="notice info">Is mahine ka menu abhi nahi bana. "Apne aap Menu Banayein" dabayen, phir zarurat ke mutabiq badal kar Save karein.</div>';
+      loadMenuLog();
+    } catch (e) { $('menuBody').innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
+  }
+  async function menuAuto() {
+    const month = $('menuMonth').value;
+    if (!month) throw new Error('Mahina select karein.');
+    if (menuDays.some(d => d.saved)) {
+      const ok = await modal({ title: 'Naya menu banayein?', text: 'Maujooda menu ki jagah naya menu aa jaega. Save karne se pehle aap usay badal sakte hain.', okLabel: 'Haan, Banayein' });
+      if (!ok) return;
+    }
+    const g = genMenu(month);
+    menuDays.forEach((d, i) => { d.b = g[i].b; d.l = g[i].l; d.d = g[i].d; d.t = g[i].t; });
+    menuRender();
+    toast('Menu ban gaya. Dekh kar Save karein.');
+  }
+  async function menuSave() {
+    toast(await authApi('saveMenu', { month: $('menuMonth').value, days: menuCollect() }));
+    loadMenuPage();
+  }
+  async function loadMenuLog() {
+    const el = $('menuLog'); if (!el) return;
+    try {
+      const rows = await authApi('getMenuLog', $('menuMonth').value);
+      el.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Tareekh</th><th>Waqt</th><th>Pehle</th><th>Ab</th><th>Kis ne</th></tr></thead><tbody>' +
+        rows.map(r => `<tr><td>${esc(dmy(r.date))}</td><td>${esc(({ Breakfast: 'Nashta', Lunch: 'Lunch', Dinner: 'Dinner', Tea: 'Sham ki chai' })[r.meal] || r.meal)}</td><td>${esc(r.old)}</td><td><b>${esc(r.neu)}</b></td><td>${esc(r.by)}<div class="muted">${esc(r.at)}</div></td></tr>`).join('') + '</tbody></table></div>'
+        : '<div class="empty">Abhi koi badlav nahi hua.</div>';
+    } catch (e) { el.innerHTML = ''; }
+  }
+
+  /* ============ Monthly Menu: A4 print (Urdu list) ============ */
+  function menuFit(c, text, maxW, size, font) {
+    let s = size;
+    c.font = s + 'px ' + font;
+    while (s > 11 && c.measureText(text).width > maxW) { s -= 1; c.font = s + 'px ' + font; }
+    return s;
+  }
+  const UR_FONT = '"Noto Nastaliq Urdu","Noto Naskh Arabic","Jameel Noori Nastaleeq","Segoe UI",Tahoma,serif';
+  async function renderMenuCanvas(month, days, owner) {
+    try { await document.fonts.load('20px "Noto Nastaliq Urdu"', 'ابپ'); await document.fonts.load('bold 20px "Noto Nastaliq Urdu"', 'ابپ'); } catch (e) {}
+    const S = 2, W = 1240, H = 1754;
+    const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    const c = cv.getContext('2d'); c.scale(S, S);
+    c.fillStyle = '#fffdf7'; c.fillRect(0, 0, W, H);
+    // header
+    const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#0f766e'); g.addColorStop(1, '#0ea5a4');
+    c.fillStyle = g; c.fillRect(0, 0, W, 250);
+    c.fillStyle = 'rgba(255,255,255,.08)'; for (let k = 0; k < 7; k++) { c.beginPath(); c.arc(130 + k * 190, 20 + (k % 2) * 40, 90, 0, 7); c.fill(); }
+    if (logoImg) { c.fillStyle = '#fff'; roundRect(c, 50, 50, 118, 140, 16); c.fill(); c.drawImage(logoImg, 56, 56, 106, 128); }
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.direction = 'rtl'; c.textBaseline = 'middle';
+    const y = Number(month.slice(0, 4)), mo = Number(month.slice(5, 7));
+    c.font = 'bold 74px ' + UR_FONT; c.fillText('ماہانہ مینو', W / 2, 98);
+    c.font = '46px ' + UR_FONT; c.fillText(UR_MONTHS[mo - 1] + ' ' + y, W / 2, 178);
+    c.direction = 'ltr'; c.font = '600 24px Segoe UI, Arial, sans-serif'; c.textAlign = 'right';
+    c.fillText('MESS MENU', W - 50, 84); c.font = '22px Segoe UI, Arial, sans-serif'; c.fillText(monthLabel(month), W - 50, 120);
+    if (owner) c.fillText(owner, W - 50, 156);
+    // table
+    const X = 30, TW = W - 60, dateW = 120, avail = TW - dateW, cw = [avail * 0.25, avail * 0.36, avail * 0.25, avail * 0.14];
+    const colX = k => X + TW - cw.slice(0, k + 1).reduce((a, b) => a + b, 0);
+    const top = 275, headH = 66, foot = 125, n = days.length;
+    const rowH = Math.min(50, (H - top - headH - foot) / n);
+    const heads = [['ناشتہ', '#f97316'], ['دوپہر کا کھانا', '#16a34a'], ['رات کا کھانا', '#4f46e5'], ['شام 5 بجے', '#db2777']];
+    c.direction = 'rtl'; c.textAlign = 'center';
+    c.fillStyle = '#334155'; roundRect(c, X, top, dateW, headH, 12); c.fill();
+    c.fillStyle = '#fff'; c.font = 'bold 30px ' + UR_FONT; c.fillText('تاریخ', X + dateW / 2, top + headH / 2);
+    heads.forEach((h, k) => {
+      const cx = colX(k), colW = cw[k];
+      c.fillStyle = h[1]; roundRect(c, cx + 3, top, colW - 6, headH, 12); c.fill();
+      c.fillStyle = '#fff'; c.font = 'bold ' + menuFit(c, h[0], colW - 14, 28, UR_FONT) + 'px ' + UR_FONT; c.fillText(h[0], cx + colW / 2, top + headH / 2);
+    });
+    days.forEach((d, i) => {
+      const ry = top + headH + 6 + i * rowH, dow = new Date(y, mo - 1, i + 1).getDay();
+      c.fillStyle = dow === 5 ? '#fef3c7' : (i % 2 ? '#f1f5f9' : '#ffffff'); c.fillRect(X, ry, TW, rowH);
+      c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; c.beginPath(); c.moveTo(X, ry + rowH); c.lineTo(X + TW, ry + rowH); c.stroke();
+      c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = dow === 5 ? '#b45309' : '#0f172a';
+      const dayFont = 'bold ' + Math.min(24, rowH * .5) + 'px ' + UR_FONT;
+      c.font = dayFont; c.fillText(String(i + 1).padStart(2, '0') + '  ' + UR_DAYS[dow], X + dateW / 2, ry + rowH / 2);
+      [d.b, d.l, d.d, d.t].forEach((txt, k) => {
+        const u = toUrdu(txt); if (!u) return;
+        const cx = colX(k), colW = cw[k], mid = cx + colW / 2;
+        c.fillStyle = '#1e293b'; c.textAlign = 'center';
+        const one = menuFit(c, u, colW - 14, Math.min(22, rowH * .5), UR_FONT);
+        if (one >= 15) { c.font = one + 'px ' + UR_FONT; c.fillText(u, mid, ry + rowH / 2); return; }
+        // lamba ho to do satron mein
+        const parts = u.split(' + '), h2 = Math.ceil(parts.length / 2);
+        const l1 = parts.slice(0, h2).join(' + '), l2 = parts.slice(h2).join(' + ');
+        const sz = Math.min(menuFit(c, l1, colW - 14, rowH * .4, UR_FONT), menuFit(c, l2 || ' ', colW - 14, rowH * .4, UR_FONT));
+        c.font = sz + 'px ' + UR_FONT; c.fillText(l1, mid, ry + rowH * .29); c.fillText(l2, mid, ry + rowH * .72);
+      });
+    });
+    c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.strokeRect(X, top + headH + 6, TW, rowH * n);
+    // footer
+    c.direction = 'ltr'; c.textAlign = 'center'; c.fillStyle = '#64748b'; c.font = '20px Segoe UI, Arial, sans-serif';
+    c.fillText('Page prepared by soomar-kdt  |  soomar@ymail.com', W / 2, H - 30);
+    c.direction = 'rtl'; c.fillStyle = '#b45309'; c.font = '24px ' + UR_FONT; c.fillText('ہر جمعہ کو بریانی  •  لنچ اور ڈنر کے بعد چائے  •  شام 5 بجے چائے', W / 2, H - 82);
+    return cv;
+  }
+  async function menuPrint() {
+    const month = $('menuMonth').value;
+    if (!month) throw new Error('Mahina select karein.');
+    const days = menuCollect();
+    if (!days.some(d => d.b || d.l || d.d || d.t)) throw new Error('Pehle menu banayein ya likhein.');
+    const cv = await renderMenuCanvas(month, days, (state.viewing && state.viewName) || (state.ws && state.ws !== 'All' ? state.ws : state.name));
+    const jpg = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Image nahi ban saki.')), 'image/jpeg', 0.93));
+    const pdf = jpegToPdfBlob(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height);
+    setImgModal({
+      blob: jpg, pdfBlob: pdf, filename: 'Menu_' + month + '.jpg', pdfName: 'Menu_' + month + '.pdf',
+      title: 'Monthly Menu ' + monthLabel(month), sub: 'A4 size, Urdu likhai', caption: 'Mess Menu ' + monthLabel(month), text: '', wa: '',
+      noChat: true, noCopy: true, noImgShare: false,
+      hint: 'PDF Download karke ya "PDF Kholein / Print" se A4 par print karein aur mess mein laga dein. Agar Urdu ke kisi lafz ki likhai theek na ho to menu page par us dish ka naam sahi Roman Urdu mein likhein.'
+    });
+  }
+
+  /* ============ Doodh / Anday ============ */
+  const supLabel = { Milk: 'Doodh', Eggs: 'Anday', Dahi: 'Dahi', Mutton: 'Mutton', Beef: 'Beef', Chicken: 'Chicken', Fish: 'Fish' };
+  function suppliesHtml(sup) {
+    return '<div class="table-wrap"><table><thead><tr><th>Cheez</th><th class="num">Kitna aaya</th><th class="num">Raqam</th></tr></thead><tbody>' +
+      sup.map(x => `<tr><td><b>${esc(supLabel[x.cat] || x.cat)}</b></td><td class="num">${x.count ? (x.qty ? fmt(x.qty) + ' ' + esc(x.unit) : '<span class="muted">miqdar nahi likhi</span>') : '<span class="muted">&mdash;</span>'}${x.noQty && x.qty ? '<div class="muted">' + x.noQty + ' entry mein miqdar nahi</div>' : ''}</td><td class="num">${x.count ? 'Rs. ' + fmt(x.amount) : '<span class="muted">&mdash;</span>'}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+  let dairyData = null;
+  async function loadDairyPage() {
+    if (!$('dairyMonth').value) $('dairyMonth').value = localToday().slice(0, 7);
+    if (!$('dmDate').value) { $('dmDate').value = localToday(); $('deDate').value = localToday(); }
+    try {
+      const d = await authApi('getDairyPage', $('dairyMonth').value);
+      dairyData = d;
+      if (document.activeElement !== $('rateMilk')) $('rateMilk').value = d.rates.milk || '';
+      if (document.activeElement !== $('rateEgg')) $('rateEgg').value = d.rates.egg || '';
+      if (!$('dmRate').value) $('dmRate').value = d.rates.milk || '';
+      dairyEggUnit();
+      $('milkSummary').innerHTML = `<div class="hero" style="margin:0"><div><div class="sub">${esc(monthLabel(d.month))} - doodh ab tak</div><div class="big">${fmt(d.milk.totalQty)} Liter</div>
+        <div class="sub" style="margin-top:6px">${d.milk.days} din &middot; Doodh wale ka bill: <b>Rs. ${fmt(d.milk.totalAmount)}</b></div></div></div>`;
+      $('eggSummary').innerHTML = `<div class="hero" style="margin:0"><div><div class="sub">${esc(monthLabel(d.month))} - anday ab tak</div><div class="big">${fmt(d.eggs.totalQty)} Anday</div>
+        <div class="sub" style="margin-top:6px">${(d.eggs.totalQty / 12).toFixed(1)} darjan &middot; Total: <b>Rs. ${fmt(d.eggs.totalAmount)}</b></div></div></div>`;
+      const lst = async (cat, el) => { $(el).innerHTML = entriesTable(await authApi('listEntries', 'expense', d.month, { cats: [cat], limit: 100 }), 'expense'); };
+      await lst('Milk', 'milkList'); await lst('Eggs', 'eggList');
+      $('supList').innerHTML = suppliesHtml(d.supplies);
+      dairyPreview();
+    } catch (e) { toast(cleanErr(e), 'err'); }
+  }
+  function dairyEggUnit() {
+    const u = $('deUnit').value, r = dairyData ? dairyData.rates.egg : 0;
+    if (!$('deRate').dataset.touched) $('deRate').value = r ? (u === 'Dozen' ? r : Math.round(r / 12 * 100) / 100) : '';
+    dairyPreview();
+  }
+  function dairyPreview() {
+    const m = (Number($('dmQty').value) || 0) * (Number($('dmRate').value) || 0), e = (Number($('deQty').value) || 0) * (Number($('deRate').value) || 0);
+    $('dmAmt').textContent = m ? 'Raqam: Rs. ' + fmt(Math.round(m)) : '';
+    $('deAmt').textContent = e ? 'Raqam: Rs. ' + fmt(Math.round(e)) : '';
+  }
+  async function saveRates() {
+    toast(await authApi('saveDairyRates', { milkRate: $('rateMilk').value || 0, eggRate: $('rateEgg').value || 0 }));
+    $('dmRate').value = ''; $('deRate').dataset.touched = '';
+    loadDairyPage();
+  }
+  async function saveMilk() {
+    toast(await authApi('addDairy', { product: 'Milk', date: $('dmDate').value, qty: $('dmQty').value, rate: $('dmRate').value }));
+    $('dmQty').value = ''; loadDairyPage();
+  }
+  async function saveEggs() {
+    toast(await authApi('addDairy', { product: 'Eggs', date: $('deDate').value, qty: $('deQty').value, unit: $('deUnit').value, rate: $('deRate').value }));
+    $('deQty').value = ''; loadDairyPage();
+  }
+  function milkBillText() {
+    const d = dairyData; if (!d) return '';
+    let t = 'Doodh ka bill - ' + monthLabel(d.month) + '\n';
+    d.milk.list.forEach(x => { t += dmy(x.date) + ': ' + x.qty + ' L x Rs ' + x.rate + ' = Rs ' + fmt(x.amount) + '\n'; });
+    return t + 'Total: ' + fmt(d.milk.totalQty) + ' Liter = Rs ' + fmt(d.milk.totalAmount);
+  }
+  async function shareMilkBill() {
+    if (!dairyData || !dairyData.milk.list.length) throw new Error('Is mahine doodh ki koi entry nahi.');
+    openExt('https://wa.me/?text=' + encodeURIComponent(milkBillText()));
+  }
+
+  /* ============ Mess Handover ============ */
+  function hoSummary(x) {
+    if (!x) return '';
+    const items = (x.items || []).map(i => esc(i.name) + ' ' + i.qty + ' ' + esc(i.unit)).join(', ') || 'koi nahi';
+    const v = (x.vouchers || []).map(i => esc(i.claimant) + ' (' + esc(i.month) + ') Rs. ' + fmt(i.pending)).join(', ') || 'koi nahi';
+    return `Baqi cash: <b>Rs. ${fmt(x.cash)}</b><br>Pending claim: <b>Rs. ${fmt(x.claimPending)}</b> - ${v}<br>Bacha saman: ${items}${x.itemsValue ? ' (Rs. ' + fmt(x.itemsValue) + ')' : ''}`;
+  }
+  async function loadHandover() {
+    const box = $('handoverBody'); if (!box) return;
+    try {
+      const s = await authApi('getHandoverStatus');
+      let h = '';
+      s.incoming.forEach(r => {
+        h += `<div class="sb warn" style="padding:12px 14px;border-radius:10px;margin-bottom:8px">
+          <div><b>${esc(r.from)}</b> mess aap ko handover karna chahte hain (${esc(r.month)} se). Accept karne par ye aap ke paas aa jaega:</div>
+          <div style="margin:8px 0">${hoSummary(r.preview)}</div>
+          <button class="btn sm" onclick="run(this, () => respondHandoverUi('${esc(r.id)}', true))">Accept</button>
+          <button class="btn ghost sm" onclick="run(this, () => respondHandoverUi('${esc(r.id)}', false))">Reject</button></div>`;
+      });
+      if (s.outgoing) {
+        h += `<div class="sb info" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 14px;border-radius:10px;margin-bottom:8px">
+          <span><b>${esc(s.outgoing.to)}</b> ke Accept karne ka intezar he (${esc(s.outgoing.month)} se).</span>
+          <button class="btn ghost sm" onclick="run(this, cancelHandoverUi)">Request Wapas Lein</button></div>`;
+      }
+      if (s.canHandover) {
+        const d = new Date(); const cm = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        h += `<div class="notice info" style="margin-bottom:10px"><b>Abhi ye handover hoga:</b><br>${hoSummary(s.preview)}</div>
+          <div class="row"><div><label>Naye secretary ka user naam</label><input type="text" id="hoName" placeholder="Unka login naam"></div>
+          <div><label>Kis mahine se unka</label><input type="month" id="hoMonth" value="${cm}"></div></div>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="hoMembers" checked style="width:auto"> Members bhi unhein dein (naam, Emp No aur balance ke sath)</label>
+          <button class="btn" style="margin-top:12px" onclick="run(this, sendHandover)">Handover Request Bhejein</button>`;
+      }
+      if (s.done.length) h += '<div class="muted" style="margin-top:12px">Pichhli handovers: ' + s.done.map(x => `${esc(x.from)} → ${esc(x.to)} (${esc(x.month)})`).join(' | ') + '</div>';
+      box.innerHTML = h || '<div class="empty">Koi request nahi.</div>';
+    } catch (e) { box.innerHTML = '<div class="empty">' + esc(cleanErr(e)) + '</div>'; }
+  }
+  async function loadHandoverDash() {
+    const box = $('handoverDash'); if (!box) return;
+    try {
+      const s = await authApi('getHandoverStatus');
+      box.innerHTML = s.done.map(x => {
+        const mine = x.from === state.name;
+        const d = x.detail || {};
+        return `<div class="card" style="margin-bottom:14px;border-left:5px solid ${mine ? '#f59e0b' : '#10b981'}">
+          <h3>${mine ? 'Mess handover kiya: ' + esc(x.to) + ' ko' : 'Mess handover mila: ' + esc(x.from) + ' se'} <span class="muted" style="font-weight:400">(${esc(x.month)} se)</span></h3>
+          <div>${hoSummary(d)}${d.members ? '<br>Members copy hue: ' + d.members : ''}</div></div>`;
+      }).join('');
+    } catch (e) { box.innerHTML = ''; }
+  }
+  async function sendHandover() {
+    const n = $('hoName').value.trim(), m = $('hoMonth').value;
+    if (!n) throw new Error('Naye secretary ka user naam likhein.');
+    if (!m) throw new Error('Mahina select karein.');
+    const pin = await modal({ title: 'Mess handover', text: n + ' ko mess dene ke liye apna PIN likhein.', input: 'password', okLabel: 'Request Bhejein' });
+    if (!pin) return;
+    toast(await authApi('requestHandover', { name: n, month: m, pin: pin, copyMembers: $('hoMembers').checked }));
+    loadHandover();
+  }
+  async function cancelHandoverUi() {
+    const s = await authApi('getHandoverStatus');
+    if (s.outgoing) toast(await authApi('cancelHandover', { id: s.outgoing.id }));
+    loadHandover();
+  }
+  async function respondHandoverUi(id, accept) {
+    let pin;
+    if (accept) {
+      pin = await modal({ title: 'Mess accept karein?', text: 'Cash, saman aur pending claim aap ke naam ho jaenge. Tasdeeq ke liye apna PIN likhein.', input: 'password', okLabel: 'Accept' });
+      if (!pin) return;
+    }
+    toast(await authApi('respondHandover', { id: id, accept: !!accept, pin: pin }));
+    if (accept) { const ss = await api('getSession', state.token); await startApp(ss); navigate('dashboard'); } else loadHandover();
   }
 
   async function changePin() {
@@ -2311,7 +2891,7 @@
 
   function downloadBillImage() {
     if (!curImg) return;
-    if (NATIVE) { nativeShare(curImg.blob, curImg.filename, curImg.caption); return; }
+    if (NATIVE) { nativeOpen(curImg.blob, curImg.filename, curImg.blob.type || 'image/png', curImg.caption); return; }
     const a = document.createElement('a');
     a.href = curImg.url; a.download = curImg.filename;
     document.body.appendChild(a); a.click(); a.remove();
@@ -2473,7 +3053,29 @@ _Mess Secretary_`);
     if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
     if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
   })();
-  if (OFFLINE_OK && !window.Capacitor && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  const APP_VERSION = '2026-12-13-4';
+  // Naya index.html GitHub par aate hi app mein "Update" ka button aa jata he
+  async function checkAppUpdate() {
+    if (!OFFLINE_OK || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
+    try {
+      const r = await fetch(location.pathname.replace(/[^/]*$/, '') + 'index.html?v=' + Date.now(), { cache: 'no-store' });
+      const m = (await r.text()).match(/const APP_VERSION = '([^']+)'/);
+      if (m && m[1] !== APP_VERSION && !$('updBar')) {
+        const b = document.createElement('div'); b.id = 'updBar';
+        b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2000;background:#0f766e;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.3)';
+        b.innerHTML = '<span>Nayi update aa gayi he.</span><button class="btn sm" style="background:#fff;color:#0f766e">Abhi Update Karein</button>';
+        b.querySelector('button').onclick = async () => {
+          try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); const rg = await navigator.serviceWorker.getRegistrations(); await Promise.all(rg.map(x => x.update())); } catch (e) {}
+          location.reload();
+        };
+        document.body.appendChild(b);
+      }
+    } catch (e) {}
+  }
+  if (OFFLINE_OK) { setTimeout(checkAppUpdate, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppUpdate(); }); setInterval(checkAppUpdate, 15 * 60 * 1000); }
+  askNativePermissions();
+  document.querySelectorAll('.appver').forEach(e => { e.textContent = '(v' + APP_VERSION + ')'; });
+  if (OFFLINE_OK && !/^(localhost|127\.)/.test(location.hostname) && 'serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 </script>
