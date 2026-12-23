@@ -678,6 +678,12 @@
     </section>
 
     <!-- USERS -->
+    <section id="page-health" class="page">
+      <div class="page-head"><div><h2>Sehat Check</h2><p>Data ki ghaltiyan pakadta he; jahan mumkin ho "Theek karo" se theek hota he</p></div>
+        <button class="btn" onclick="run(this, loadHealth)">Dobara Check</button></div>
+      <div id="healthBody"></div>
+    </section>
+
     <section id="page-users" class="page">
       <div class="page-head"><div><h2>Account &amp; Users</h2><p>PIN aur users ka intezam</p></div></div>
       <div class="card">
@@ -727,7 +733,8 @@
           <div id="ovBody"></div>
         </div>
         <div class="card"><h3>Tamam Users</h3><div id="userList"></div></div>
-        <div class="card"><h3>Admin ke Badlav (Audit)</h3><p class="muted" style="margin:0 0 10px">Admin ne kisi user ke data mein jo bhi badla, delete kiya ya likha, yahan likha rehta he.</p><div id="auditList"></div></div>
+        <div class="card" id="backupCard"><h3>Backup (Drive mein Sheet ki copy)</h3><div id="backupBody" class="muted">...</div></div>
+        <div class="card"><h3>Badlav ka Record (Audit)</h3><p class="muted" style="margin:0 0 10px">Har user ne jo bhi delete ya badla, kaun / kab / purani raqam, yahan likha rehta he.</p><div id="auditList"></div></div>
       </div>
     </section>
     <footer class="site-foot">
@@ -768,6 +775,7 @@
     { id: 'members',    label: 'Members',         c: ['#c084fc', '#7c3aed'], ic: 'users',  load: () => loadMembersPage() },
     { id: 'bill',       label: 'Monthly Bill',    c: ['#22d3ee', '#0ea5e9'], ic: 'file',   load: () => {} },
     { id: 'entries',    label: 'Recent Entries',  c: ['#fb7185', '#e11d48'], ic: 'list',   load: () => loadEntries() },
+    { id: 'health',     label: 'Sehat Check',     c: ['#86efac', '#16a34a'], ic: 'check',  load: () => loadHealth() },
     { id: 'users',      label: 'Account',         c: ['#818cf8', '#4f46e5'], ic: 'shield', load: () => loadUsersPage() }
   ];
 
@@ -911,7 +919,7 @@
     finally { if (btn) btn.disabled = false; }
   }
 
-  function modal({ title, text, input, okLabel, danger, value }) {
+  function modal({ title, text, input, okLabel, danger, value, noCancel }) {
     return new Promise(resolve => {
       $('mTitle').textContent = title;
       $('mText').textContent = text || '';
@@ -920,8 +928,9 @@
       else inp.classList.add('hidden');
       const ok = $('mOk'); ok.textContent = okLabel || 'OK';
       ok.className = 'btn' + (danger ? ' danger' : '');
+      $('mCancel').classList.toggle('hidden', !!noCancel);
       $('modal').classList.remove('hidden');
-      const done = v => { $('modal').classList.add('hidden'); ok.onclick = null; $('mCancel').onclick = null; resolve(v); };
+      const done = v => { $('modal').classList.add('hidden'); $('mCancel').classList.remove('hidden'); ok.onclick = null; $('mCancel').onclick = null; resolve(v); };
       ok.onclick = () => done(input ? inp.value : true);
       $('mCancel').onclick = () => done(null);
     });
@@ -1125,8 +1134,8 @@
     const el = $('auditList'); if (!el) return;
     try {
       const rows = await authApi('listAudit');
-      el.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Waqt</th><th>Admin</th><th>Kis ka data</th><th>Kaam</th><th>Tafseel</th></tr></thead><tbody>' +
-        rows.map(r => `<tr><td class="muted">${esc(r.when)}</td><td>${esc(r.admin)}</td><td>${esc(r.owner)}</td><td><b>${esc(r.action)}</b></td><td class="muted" style="max-width:340px;overflow-wrap:anywhere">${esc(r.detail)}</td></tr>`).join('') + '</tbody></table></div>'
+      el.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Waqt</th><th>Kisne</th><th>Kis ka data</th><th>Kaam</th><th>Purani raqam</th><th>Tafseel</th></tr></thead><tbody>' +
+        rows.map(r => `<tr><td class="muted">${esc(r.when)}</td><td>${esc(r.admin)}${r.role === 'Admin' ? '' : ' <span class="muted">(user)</span>'}</td><td>${esc(r.owner)}</td><td><b>${esc(r.action)}</b></td><td>${esc(r.old)}</td><td class="muted" style="max-width:340px;overflow-wrap:anywhere">${esc(r.detail)}</td></tr>`).join('') + '</tbody></table></div>'
         : '<div class="empty">Abhi koi badlav nahi.</div>';
     } catch (e) { el.innerHTML = `<div class="notice bad">${esc(cleanErr(e))}</div>`; }
   }
@@ -1507,7 +1516,16 @@
     if (boxes.length) data.names = Array.from(boxes).filter(b => b.checked).map(b => decodeURIComponent(b.dataset.key));
     if (!data.claimant.trim()) throw new Error('Claim kis ke naam se banana he? Naam likhein.');
     if (!data.from || !data.to) throw new Error('Shuru aur aakhri date chunein.');
-    const r = await authApi('createVoucher', data);
+    let r;
+    try { r = await authApi('createVoucher', data); }
+    catch (e) {
+      const msg = cleanErr(e);
+      if (msg.indexOf('OVERLAP:') !== 0) throw e;
+      const pin = await modal({ title: 'Overlap: pehle se claim ho chuka', text: msg.replace('OVERLAP: ', '') + ' Phir bhi banana he to Admin ka PIN likhein.', input: 'password', okLabel: 'Admin Override', danger: true });
+      if (!pin) return;
+      data.overrideOverlap = true; data.adminPin = pin;
+      r = await authApi('createVoucher', data);
+    }
     toast('Claim voucher ban gaya: Rs. ' + fmt(r.amount) + ' (' + r.days + ' din).');
     loadClaimPage(); loadClaimCands();
     await openVoucher(r.voucher);
@@ -2018,9 +2036,9 @@
     try {
       const list = await authApi('listSignupRequests');
       if (!list.length) { el.innerHTML = '<div class="empty">Koi nayi request nahi.</div>'; return; }
-      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>PIN</th><th>Kab</th><th></th></tr></thead><tbody>';
+      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Kab</th><th></th></tr></thead><tbody>';
       list.forEach(r => {
-        h += `<tr><td><b>${esc(r.name)}</b></td><td><code>${esc(r.pin)}</code></td><td class="muted">${esc(r.at)}</td>
+        h += `<tr><td><b>${esc(r.name)}</b></td><td class="muted">${esc(r.at)}</td>
           <td class="act"><button class="btn sm" onclick="run(this, () => decideReq('${esc(r.id)}', true))">Approve</button>
           <button class="btn danger sm" onclick="run(this, () => decideReq('${esc(r.id)}', false))">Reject</button></td></tr>`;
       });
@@ -2038,17 +2056,17 @@
     if (state.role !== 'Admin') return;
     loadOverview();
     loadRequests();
-    loadAudit(); loadMemberReqs();
+    loadAudit(); loadMemberReqs(); loadBackup();
     const el = $('userList');
     try {
       const users = await authApi('listUsers');
-      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Role</th><th>PIN</th><th>Halat</th><th></th></tr></thead><tbody>';
+      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Role</th><th>Halat</th><th></th></tr></thead><tbody>';
       users.forEach(u => {
         h += `<tr><td><b>${esc(u.name)}</b></td>
           <td>${u.role === 'Admin' ? '<span class="badge admin">Admin</span>' : 'User'}</td>
-          <td>${u.pin ? '<code>' + esc(u.pin) + '</code>' : '<span class="muted" title="Is user ne abhi PIN nahi badla. PIN Reset ya user ke badalne par nazar aayega.">&mdash;</span>'}</td>
           <td>${u.active ? '<span class="badge ok">Active</span>' : '<span class="badge bad">Band</span>'}</td>
           <td class="act">
+            <button class="btn ghost sm" data-act="pinview" data-name="${esc(u.name)}">PIN Dekhein</button>
             <button class="btn ghost sm" data-act="pin" data-name="${esc(u.name)}">PIN Reset</button>
             ${u.name === state.name ? '' : `<button class="btn ghost sm" data-act="rename" data-name="${esc(u.name)}">Naam Badlein</button>`}
             ${u.name === state.name ? '' : `<button class="btn ${u.active ? 'danger' : ''} sm" data-act="toggle" data-name="${esc(u.name)}" data-active="${u.active ? 1 : 0}">${u.active ? 'Band Karein' : 'Chalu Karein'}</button>`}
@@ -2065,9 +2083,16 @@
     const name = b.dataset.name;
     try {
       if (b.dataset.act === 'pin') {
-        const pin = await modal({ title: name + ' ka naya PIN', text: '4 se 8 digits likhein.', input: 'password', okLabel: 'PIN Badlein' });
+        const pin = await modal({ title: name + ' ka PIN reset', text: 'Khali chorein to khud naya 6 digit PIN ban jayega (sirf aik dafa nazar aayega). Ya apna 4 se 8 digit PIN likhein.', input: 'text', okLabel: 'PIN Reset' });
         if (pin === null) return;
-        toast(await authApi('resetUserPin', { name: name, pin: pin }));
+        const r = await authApi('resetUserPin', { name: name, pin: String(pin).trim() });
+        if (r.pin) await modal({ title: name + ' ka naya PIN', text: 'Naya PIN: ' + r.pin + '\n\nIsay abhi user ko bata dein ya likh lein, dobara nahi dikhega. User login ke baad apna PIN badal sakta he.', okLabel: 'Theek he', noCancel: true });
+        else toast(r.message);
+      } else if (b.dataset.act === 'pinview') {
+        const ap = await modal({ title: name + ' ka PIN dekhein', text: 'Apna (Admin ka) PIN likhein. Ye dekhna audit record mein likha jata he.', input: 'password', okLabel: 'Dekhein' });
+        if (!ap) return;
+        const r = await authApi('viewUserPin', { name: name, adminPin: ap });
+        await modal({ title: name + ' ka PIN', text: 'PIN: ' + r.pin, okLabel: 'Theek he', noCancel: true });
       } else if (b.dataset.act === 'view') {
         await switchView(name);
         navigate('dashboard');
@@ -2645,6 +2670,7 @@
         <div>Total Net Chargeable Days: <b>${res.totalChargeableDays} din</b></div>
         <div>Per Day Mess Rate: <span class="big">Rs. ${esc(res.perDayRate)} / day</span></div>
       </div>
+      ${res.rateNote ? `<div class="notice warn">${esc(res.rateNote)}</div>` : ''}
       <div class="table-wrap"><table><thead><tr><th>Member</th><th class="num">Present</th><th class="num">Comp (-)</th><th class="num">Net Din</th><th class="num">Total Bill</th><th class="num">Advance</th><th class="num">Balance</th><th></th></tr></thead><tbody>`;
     res.bills.forEach((b, i) => {
       h += `<tr><td><b>${esc(b.name)}</b></td><td class="num">${b.presentDays}</td><td class="num">${b.companyDays}</td><td class="num"><b>${b.netDays}</b></td>
@@ -2655,13 +2681,16 @@
           ${b.phone ? `<a class="btn ghost sm" href="${esc(smsHref(b.phone, smsText(res, b)))}" target="_top">SMS</a>` : '<span class="muted">No phone</span>'}</td></tr>`;
     });
     h += `</tbody></table></div>
+      <div class="muted" style="margin:8px 2px">Sab members ka jama bill Rs. ${fmt(res.billSum)} he, Net Kharcha Rs. ${fmt(res.netMessExpense)}. Rounding farq: <b>${res.roundingDiff > 0 ? '+' : ''}${esc(String(res.roundingDiff))}</b> rupay ${res.roundingDiff > 0 ? '(bill kharche se thora zyada)' : res.roundingDiff < 0 ? '(bill kharche se thora kam)' : '(koi farq nahi)'}. Har member ka bill sab se qareebi rupay tak gol hota he.</div>
       <div class="btn-row">
         <button class="btn wa" onclick="showWaList()">Sab Members ko WhatsApp (Image)</button>
         <button class="btn btn-write" onclick="run(this, () => saveBillToSheet('${esc(res.month)}'))">Bill Summary Sheet Mein Save Karein</button>
         <button class="btn ghost" onclick="showGroupSlip()">Group WhatsApp Summary (Text)</button>
         <button class="btn blue" onclick="showSmsList()">Sab Members ko SMS</button>
         <button class="btn blue btn-write" onclick="run(this, () => doCarryForward('${esc(res.month)}'))">Agle Mahine Carry-Forward</button>
-      </div>`;
+        <button class="btn danger btn-write" onclick="run(this, () => doMonthClose('${esc(res.month)}'))">Month Close (Bill + Carry-Forward + Lock)</button>
+      </div>
+      <div id="closeBox"></div>`;
     $('billOutput').innerHTML = h;
   }
 
@@ -2729,6 +2758,7 @@
     if (!d) return '';
     if (d.indexOf('00') === 0) d = d.slice(2);
     else if (d.charAt(0) === '0') d = DEFAULT_CC + d.slice(1);
+    else if (d.length === 10 && d.charAt(0) === '3') d = DEFAULT_CC + d;
     return d;
   }
   function monthLabel(m) {
@@ -3113,6 +3143,58 @@ _Mess Secretary_`);
     loadBill();
   }
 
+  async function doMonthClose(m) {
+    const ok = await modal({
+      title: m + ' ka Month Close?',
+      text: 'Bill save hoga, balance agle mahine ke liye carry-forward hoga, mahina lock ho jayega (phir sirf Admin badal sakega) aur WhatsApp slips ki list banegi. Ye undo nahi hota.',
+      okLabel: 'Haan, Month Close', danger: true
+    });
+    if (!ok) return;
+    const r = await authApi('closeMonth', m);
+    toast(r.message || (m + ' band ho gaya.'));
+    let h = '<div class="card" style="margin-top:12px"><h3>' + esc(r.month) + ' band ho gaya' + (r.locked ? ' (lock)' : '') + '</h3><p class="muted" style="margin:0 0 8px">WhatsApp slips (har member ke liye):</p><div class="table-wrap"><table><tbody>';
+    r.slips.forEach((x, i) => {
+      const n = waNumber(x.phone);
+      h += '<tr><td><b>' + esc(x.name) + '</b><div class="muted">' + (x.balance >= 0 ? 'Baqi Rs. ' + fmt(x.balance) : 'Baqaya Rs. ' + fmt(-x.balance)) + '</div></td><td class="act">' +
+        (n ? '<button class="btn wa sm" onclick="openExt(\'https://wa.me/' + n + '?text=\' + encodeURIComponent(closeSlips[' + i + '].text))">WhatsApp</button>' : '<span class="muted">Phone nahi</span>') + '</td></tr>';
+    });
+    h += '</tbody></table></div></div>';
+    closeSlips = r.slips;
+    $('closeBox').innerHTML = h;
+  }
+  let closeSlips = [];
+
+  async function loadHealth() {
+    const el = $('healthBody');
+    el.innerHTML = '<div class="empty">Check ho raha he...</div>';
+    const r = await authApi('getHealthCheck');
+    let h = r.ok ? '<div class="notice ok">Sab theek he. Koi masla nahi mila.</div>' : '';
+    r.issues.forEach(i => {
+      h += '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">' + (i.ok ? '✅ ' : '⚠️ ') + esc(i.title) + (i.ok ? '' : ' (' + i.count + ')') + '</h3>' +
+        (!i.ok && i.fixable && r.canFix && (!i.adminFix || state.role === 'Admin') ? '<button class="btn sm btn-write" onclick="run(this, () => fixHealthKey(\'' + i.key + '\'))">Theek karo</button>' : '') + '</div>';
+      if (!i.ok) h += '<div class="muted" style="margin:6px 0">' + esc(i.hint) + '</div><ul style="margin:0;padding-left:18px">' + i.items.slice(0, 12).map(x => '<li>' + esc(x) + '</li>').join('') + (i.items.length > 12 ? '<li class="muted">... aur ' + (i.items.length - 12) + '</li>' : '') + '</ul>';
+      h += '</div>';
+    });
+    el.innerHTML = h;
+  }
+  async function fixHealthKey(key) {
+    toast(await authApi('fixHealth', key));
+    await loadHealth();
+  }
+
+  async function loadBackup() {
+    const el = $('backupBody'); if (!el) return;
+    try {
+      const b = await authApi('getBackupInfo');
+      el.innerHTML = '<div>Hafta-war backup: <b>' + (b.weekly ? 'ON (har Itwaar subah 3 baje)' : 'OFF') + '</b>. Aakhri backup: <b>' + esc(b.last || 'abhi tak nahi') + '</b>. Drive mein ' + b.count + ' copies (aakhri ' + b.keep + ' rakhi jati hain).</div>' +
+        '<div class="btn-row"><button class="btn sm" onclick="run(this, () => toggleBackup(' + (!b.weekly) + '))">' + (b.weekly ? 'Weekly Backup Band Karein' : 'Weekly Backup On Karein') + '</button>' +
+        '<button class="btn ghost sm" onclick="run(this, backupNowClick)">Abhi Backup Lein</button></div>' +
+        (b.names.length ? '<div class="muted" style="margin-top:6px">' + b.names.map(esc).join('<br>') + '</div>' : '');
+    } catch (e) { el.innerHTML = '<div class="notice bad">' + esc(cleanErr(e)) + '</div>'; }
+  }
+  async function toggleBackup(on) { await authApi('setBackupWeekly', on); toast(on ? 'Weekly backup on ho gaya.' : 'Weekly backup band ho gaya.'); loadBackup(); }
+  async function backupNowClick() { const r = await authApi('backupNow'); toast('Backup ban gaya: ' + r.name); loadBackup(); }
+
   /* ============ Init ============ */
   (async function init() {
     $('logoutBtn').innerHTML = icon('out');
@@ -3146,7 +3228,7 @@ _Mess Secretary_`);
     if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
     if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
   })();
-  const APP_VERSION = '2026-12-21-2';
+  const APP_VERSION = '2026-12-23-2';
   // Naya index.html GitHub par aate hi app mein "Update" ka button aa jata he
   async function checkAppUpdate() {
     if (!OFFLINE_OK || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
