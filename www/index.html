@@ -3186,7 +3186,7 @@ _Mess Secretary_`);
     const el = $('backupBody'); if (!el) return;
     try {
       const b = await authApi('getBackupInfo');
-      el.innerHTML = '<div>Hafta-war backup: <b>' + (b.weekly ? 'ON (har Itwaar subah 3 baje)' : 'OFF') + '</b>. Aakhri backup: <b>' + esc(b.last || 'abhi tak nahi') + '</b>. Drive mein ' + b.count + ' copies (aakhri ' + b.keep + ' rakhi jati hain).</div>' +
+      el.innerHTML = '<div>Hafta-war backup: <b>' + (b.weekly ? 'ON (har Itwaar subah 3 baje)' : 'OFF') + '</b>. Aakhri backup: <b>' + esc(b.last || 'abhi tak nahi') + '</b>. Drive mein ' + b.count + ' copies (aakhri ' + b.keep + ' rakhi jati hain). GitHub copy: <b>' + (b.github ? 'ON (private repo)' : 'OFF') + '</b>.</div>' +
         '<div class="btn-row"><button class="btn sm" onclick="run(this, () => toggleBackup(' + (!b.weekly) + '))">' + (b.weekly ? 'Weekly Backup Band Karein' : 'Weekly Backup On Karein') + '</button>' +
         '<button class="btn ghost sm" onclick="run(this, backupNowClick)">Abhi Backup Lein</button></div>' +
         (b.names.length ? '<div class="muted" style="margin-top:6px">' + b.names.map(esc).join('<br>') + '</div>' : '');
@@ -3228,7 +3228,7 @@ _Mess Secretary_`);
     if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
     if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
   })();
-  const APP_VERSION = '2026-12-23-2';
+  const APP_VERSION = '2026-12-23-3';
   // Naya index.html GitHub par aate hi app mein "Update" ka button aa jata he
   async function checkAppUpdate() {
     if (!OFFLINE_OK || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
