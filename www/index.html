@@ -946,7 +946,17 @@
     $('loginPin').value = '';
   }
 
+  const CLIENT_KIND = (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) ? 'app' : 'browser';
+  let presenceTimer = null;
+  function startPresence() {
+    const ping = () => { if (state.token && !document.hidden) api('pingPresence', state.token, CLIENT_KIND).catch(() => {}); };
+    if (presenceTimer) clearInterval(presenceTimer);
+    presenceTimer = setInterval(ping, 120000);
+    document.addEventListener('visibilitychange', ping);
+    ping();
+  }
   async function startApp(session) {
+    startPresence();
     state.name = session.name; state.role = session.role;
     state.ws = session.ws || session.name; state.readOnly = false; state.viewing = !!session.viewing; state.viewName = session.viewName || ''; state.shared = session.shared || null;
     $('loginView').classList.add('hidden');
@@ -1008,7 +1018,7 @@
     const name = $('loginName').value.trim();
     const pin = $('loginPin').value;
     if (!name || !pin) throw new Error('Naam aur PIN dono likhein.');
-    const r = await api('login', name, pin);
+    const r = await api('login', name, pin, CLIENT_KIND);
     state.token = r.token; saveToken(r.token);
     lsSet('mess_sess', { name: r.name, role: r.role });
     await startApp({ name: r.name, role: r.role });
@@ -2060,11 +2070,15 @@
     const el = $('userList');
     try {
       const users = await authApi('listUsers');
-      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Role</th><th>Halat</th><th></th></tr></thead><tbody>';
+      let h = '<div class="table-wrap"><table><thead><tr><th>Naam</th><th>Role</th><th>Halat</th><th>Abhi</th><th>Aakhri Login</th><th>Aakhri Dekha</th><th></th></tr></thead><tbody>';
+      const on = users.filter(u => u.online), onApp = on.filter(u => u.client === 'app').length;
+      h = '<div class="notice" style="margin-bottom:8px">Abhi online: <b>' + on.length + '</b> &nbsp; (App se: <b>' + onApp + '</b>, Browser se: <b>' + (on.length - onApp) + '</b>)</div>' + h;
       users.forEach(u => {
         h += `<tr><td><b>${esc(u.name)}</b></td>
           <td>${u.role === 'Admin' ? '<span class="badge admin">Admin</span>' : 'User'}</td>
           <td>${u.active ? '<span class="badge ok">Active</span>' : '<span class="badge bad">Band</span>'}</td>
+          <td>${u.online ? '<span class="badge ok">● Online</span> <span class="muted">' + (u.client === 'app' ? 'App' : 'Browser') + '</span>' : '<span class="muted">Offline' + (u.client ? ' (' + (u.client === 'app' ? 'App' : 'Browser') + ')' : '') + '</span>'}</td>
+          <td class="muted">${esc(u.lastLogin || '-')}</td><td class="muted">${esc(u.lastSeen || '-')}</td>
           <td class="act">
             <button class="btn ghost sm" data-act="pinview" data-name="${esc(u.name)}">PIN Dekhein</button>
             <button class="btn ghost sm" data-act="pin" data-name="${esc(u.name)}">PIN Reset</button>
@@ -3228,7 +3242,7 @@ _Mess Secretary_`);
     if (!boot && !lsGet('mess_boot', null)) { toast('Server se rabta nahi ho saka. Page dobara kholein.', 'err'); return; }
     if (boot.needsAdmin) { $('loginForm').classList.add('hidden'); $('firstAdminForm').classList.remove('hidden'); }
   })();
-  const APP_VERSION = '2026-12-23-3';
+  const APP_VERSION = '2026-12-25-1';
   // Naya index.html GitHub par aate hi app mein "Update" ka button aa jata he
   async function checkAppUpdate() {
     if (!OFFLINE_OK || !/^https?:/.test(location.protocol) || !navigator.onLine) return;
